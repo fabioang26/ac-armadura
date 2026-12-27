@@ -1,23 +1,22 @@
-name: C/C++ CI
-
-on:
-  push:
-    branches: [ "main" ]
-  pull_request:
-    branches: [ "main" ]
-
+name: Build
+on: [push, workflow_dispatch]
 jobs:
   build:
-
-    runs-on: ubuntu-latest
-
+    runs-on: windows-2022
     steps:
-    - uses: actions/checkout@v4
-    - name: configure
-      run: ./configure
-    - name: make
-      run: make
-    - name: make check
-      run: make check
-    - name: make distcheck
-      run: make distcheck
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compilar o add-on
+        run: python Tools/BuildAddOn.py --configFile config.json --acVersion 30 --buildConfig RelWithDebInfo
+      - name: Criar o instalador
+        shell: pwsh
+        run: |
+          $apx = Get-ChildItem Build -Recurse -Filter *.apx | Select-Object -First 1
+          if (-not $apx) { throw "Nenhum .apx foi criado" }
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DApx=$($apx.FullName)" installer\Armaduras.iss
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Instalar-Armaduras-AC30
+          path: Saida/*.exe
