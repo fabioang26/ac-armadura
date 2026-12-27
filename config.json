@@ -1,0 +1,8 @@
+{
+    "addOnName": "Armaduras",
+    "defaultLanguage": "INT",
+    "languages": [ "INT" ],
+    "version": "0.1.0",
+    "copyright": { "name": "Fabio", "year": "%Y" },
+    "description": "Armaduras em paredes e lajes"
+}

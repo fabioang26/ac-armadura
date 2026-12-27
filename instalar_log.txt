@@ -1,0 +1,32 @@
+Inicio 27/12/2026 14:18:51,09 
+-- Archicad Version: 30
+-- The C compiler identification is unknown
+-- The CXX compiler identification is unknown
+CMake Error at CMakeLists.txt:18 (project):
+  No CMAKE_C_COMPILER could be found.
+
+
+
+CMake Error at CMakeLists.txt:18 (project):
+  No CMAKE_CXX_COMPILER could be found.
+
+
+
+-- Configuring incomplete, errors occurred!
+Downloading API.Development.Kit.WIN.30.3000.zip
+Extracting API.Development.Kit.WIN.30.3000.zip
+Downloading LP_XMLConverter.WIN.30.3000.zip
+Extracting LP_XMLConverter.WIN.30.3000.zip
+LP_XMLConverter path: C:\Users\EASB-Administrador\Downloads\ArmadurasAddOn_v2\ArmadurasAddOn\Build\DevKit\APIDevKit-30\Support\LP_XMLConverter
+Failed to generate project!
+Traceback (most recent call last):
+  File "C:\Users\EASB-Administrador\Downloads\ArmadurasAddOn_v2\ArmadurasAddOn\Tools\BuildAddOn.py", line 446, in Main
+    BuildAddOns (args, addOnName, buildConfigList, languageList, additionalParams, workspaceRootFolder, buildFolder, devKitFolderList, lpXMLConverterFolderList, args.release, args.quiet)
+  File "C:\Users\EASB-Administrador\Downloads\ArmadurasAddOn_v2\ArmadurasAddOn\Tools\BuildAddOn.py", line 337, in BuildAddOns
+    raise e
+  File "C:\Users\EASB-Administrador\Downloads\ArmadurasAddOn_v2\ArmadurasAddOn\Tools\BuildAddOn.py", line 334, in BuildAddOns
+    BuildAddOn (args, addOnName, platformName, additionalParams, workspaceRootFolder, buildFolder, devKitFolder, lpXMLConverterFolder, version, config, languageCode, release, quiet)
+  File "C:\Users\EASB-Administrador\Downloads\ArmadurasAddOn_v2\ArmadurasAddOn\Tools\BuildAddOn.py", line 309, in BuildAddOn
+    raise Exception ('Failed to generate project!')
+Exception: Failed to generate project!
+
