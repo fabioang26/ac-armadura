@@ -2,8 +2,8 @@
 
 'STR#' ID_ADDON_INFO "Add-on Name and Description" {
 /* [  1] */ "Armaduras"
-/* [  2] */ "Armaduras em paredes e lajes"
-}
+/* [   ] */ "Inserir"
+/* [  2] */ "Lajes e paredes... ^E3 ^ES ^EE ^EI ^ED ^ET ^10002"
 
 'STR#' ID_ADDON_MENU "Strings for the Menu" {
 /* [  1] */ "Armaduras"
