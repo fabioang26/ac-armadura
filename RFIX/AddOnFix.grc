@@ -6,3 +6,12 @@
 'GICN' 10001 "AddOnIcon" {
 	"AddOnIcon"
 }
+
+
+'GICN' 10002 "IconeLaje" {
+	"IconeLaje"
+}
+
+'GICN' 10003 "IconeSapata" {
+	"IconeSapata"
+}

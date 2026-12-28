@@ -7,7 +7,8 @@
 
 'STR#' ID_ADDON_MENU "Strings for the Menu" {
 /* [  1] */ "Armaduras"
-/* [  2] */ "Inserir armaduras... ^E3 ^ES ^EE ^EI ^ED ^ET ^10001"
+/* [  2] */ "Lajes e paredes... ^E3 ^ES ^EE ^EI ^ED ^ET ^10002"
+/* [  3] */ "Sapatas... ^E3 ^ES ^EE ^EI ^ED ^ET ^10003"
 }
 
 'GDLG' ID_ADDON_DLG Modal 40 40 505 540 "Armaduras" {
@@ -70,4 +71,51 @@
 26	""	LeftText_25
 27	""	RealEdit_26
 28	""	LeftText_27
+}
+
+
+'GDLG' ID_FOOTING_DLG Modal 40 40 340 360 "Sapata" {
+/* [  1] */ Button 215 320 110 23 LargePlain "Inserir"
+/* [  2] */ Button 95 320 110 23 LargePlain "Fechar"
+/* [  3] */ LeftText 15 15 200 23 LargePlain vCenter "Recobrimento (mm)"
+/* [  4] */ RealEdit 230 15 95 23 LargePlain "" ""
+/* [  5] */ LeftText 15 47 200 23 LargePlain vCenter "Diam. da malha (mm)"
+/* [  6] */ RealEdit 230 47 95 23 LargePlain "" ""
+/* [  7] */ LeftText 15 79 200 23 LargePlain vCenter "Espacamento da malha (mm)"
+/* [  8] */ RealEdit 230 79 95 23 LargePlain "" ""
+/* [  9] */ LeftText 15 111 200 23 LargePlain vCenter "Pilar, lado A (mm)"
+/* [ 10] */ RealEdit 230 111 95 23 LargePlain "" ""
+/* [ 11] */ LeftText 15 143 200 23 LargePlain vCenter "Pilar, lado B (mm)"
+/* [ 12] */ RealEdit 230 143 95 23 LargePlain "" ""
+/* [ 13] */ LeftText 15 175 200 23 LargePlain vCenter "Diam. arranques, 4 un. (mm)"
+/* [ 14] */ RealEdit 230 175 95 23 LargePlain "" ""
+/* [ 15] */ LeftText 15 207 200 23 LargePlain vCenter "Arranque acima (mm)"
+/* [ 16] */ RealEdit 230 207 95 23 LargePlain "" ""
+/* [ 17] */ LeftText 15 239 200 23 LargePlain vCenter "Diam. estribos (mm)"
+/* [ 18] */ RealEdit 230 239 95 23 LargePlain "" ""
+/* [ 19] */ LeftText 15 271 200 23 LargePlain vCenter "Espacamento estribos (mm)"
+/* [ 20] */ RealEdit 230 271 95 23 LargePlain "" ""
+}
+
+'DLGH' ID_FOOTING_DLG DLG_Sapata {
+1	""	Item_1
+2	""	Item_2
+3	""	Item_3
+4	""	Item_4
+5	""	Item_5
+6	""	Item_6
+7	""	Item_7
+8	""	Item_8
+9	""	Item_9
+10	""	Item_10
+11	""	Item_11
+12	""	Item_12
+13	""	Item_13
+14	""	Item_14
+15	""	Item_15
+16	""	Item_16
+17	""	Item_17
+18	""	Item_18
+19	""	Item_19
+20	""	Item_20
 }

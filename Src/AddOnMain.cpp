@@ -3,6 +3,7 @@
 
 #include "ResourceIds.hpp"
 #include "Rebar.hpp"
+#include "SapataGeo.hpp"
 #include "RS.hpp"
 #include "DGModule.hpp"
 #include "UniString.hpp"
@@ -323,6 +324,8 @@ static void Report (const std::vector<rebar::Bar>& bars, std::string text)
     Msg (U (text));
 }
 
+#include "Sapata.hpp"
+
 static void RunCommand ()
 {
     std::string problems;
@@ -359,6 +362,8 @@ static GSErrCode MenuCommandHandler (const API_MenuParams* menuParams)
 {
     if (menuParams->menuItemRef.menuResID == AddOnMenuID && menuParams->menuItemRef.itemIndex == 1)
         RunCommand ();
+    else if (menuParams->menuItemRef.menuResID == AddOnMenuID && menuParams->menuItemRef.itemIndex == 2)
+        RunFooting ();
     return NoError;
 }
 
