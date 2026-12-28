@@ -1,6 +1,6 @@
 'MDID' 32500 "Add-On Identifier" {
-	1 /* Set as your developer id. */
-	1 /* Set as your local id. */
+	1179146568/* Set as your developer id. */
+	3302709932/* Set as your local id. */
 }
 
 'GICN' 10001 "AddOnIcon" {
