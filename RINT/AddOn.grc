@@ -2,13 +2,16 @@
 
 'STR#' ID_ADDON_INFO "Add-on Name and Description" {
 /* [  1] */ "Armaduras"
-/* [   ] */ "Inserir"
-/* [  2] */ "Lajes e paredes... ^E3 ^ES ^EE ^EI ^ED ^ET ^10002"
+/* [  2] */ "Armaduras em paredes e lajes"
+}
 
 'STR#' ID_ADDON_MENU "Strings for the Menu" {
 /* [  1] */ "Armaduras"
-/* [   ] */ "Inserir"
 /* [  2] */ "Lajes e paredes... ^E3 ^ES ^EE ^EI ^ED ^ET ^10002"
+/* [  3] */ "Sapatas... ^E3 ^ES ^EE ^EI ^ED ^ET ^10003"
+/* [  4] */ "Paleta de ferro ^E3 ^ES ^EE ^EI ^ED ^ET ^10001"
+}
+
 'GDLG' ID_ADDON_DLG Modal 40 40 505 540 "Armaduras" {
 /* [  1] */ Button 380 500 110 23 LargePlain "Inserir"
 /* [  2] */ Button 260 500 110 23 LargePlain "Fechar"
@@ -116,4 +119,15 @@
 18	""	Item_18
 19	""	Item_19
 20	""	Item_20
+}
+
+
+'GDLG' ID_PALETTE_DLG Palette | topCaption | close 0 0 200 100 "Ferro" {
+/* [  1] */ Button 10 10 180 36 LargePlain "Lajes e paredes"
+/* [  2] */ Button 10 54 180 36 LargePlain "Sapatas"
+}
+
+'DLGH' ID_PALETTE_DLG DLG_Paleta {
+1	""	Button_Laje
+2	""	Button_Sapata
 }

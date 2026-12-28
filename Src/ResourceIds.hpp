@@ -5,5 +5,6 @@
 #define ID_ADDON_MENU		32500
 #define ID_ADDON_DLG		32600
 #define ID_FOOTING_DLG		32700
+#define ID_PALETTE_DLG		32800
 
 #endif

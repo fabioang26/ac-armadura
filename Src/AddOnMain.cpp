@@ -358,12 +358,16 @@ static void RunCommand ()
     Report (all, problems);
 }
 
+#include "Paleta.hpp"
+
 static GSErrCode MenuCommandHandler (const API_MenuParams* menuParams)
 {
     if (menuParams->menuItemRef.menuResID == AddOnMenuID && menuParams->menuItemRef.itemIndex == 1)
         RunCommand ();
     else if (menuParams->menuItemRef.menuResID == AddOnMenuID && menuParams->menuItemRef.itemIndex == 2)
         RunFooting ();
+    else if (menuParams->menuItemRef.menuResID == AddOnMenuID && menuParams->menuItemRef.itemIndex == 3)
+        TogglePalette ();
     return NoError;
 }
 
@@ -385,6 +389,9 @@ GSErrCode RegisterInterface (void)
 
 GSErrCode Initialize (void)
 {
+    ACAPI_KeepInMemory (true);
+    const GSErrCode palErr = RegisterPalette ();
+    if (palErr != NoError) return palErr;
 #ifdef ServerMainVers_2700
     return ACAPI_MenuItem_InstallMenuHandler (AddOnMenuID, MenuCommandHandler);
 #else
@@ -392,4 +399,9 @@ GSErrCode Initialize (void)
 #endif
 }
 
-GSErrCode FreeData (void) { return NoError; }
+GSErrCode FreeData (void)
+{
+    ironPalette = nullptr;
+    ACAPI_UnregisterModelessWindow (GS::CalculateHashValue (PaletteGuid));
+    return NoError;
+}
