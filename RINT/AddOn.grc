@@ -7,10 +7,8 @@
 
 'STR#' ID_ADDON_MENU "Strings for the Menu" {
 /* [  1] */ "Armaduras"
+/* [   ] */ "Inserir"
 /* [  2] */ "Lajes e paredes... ^E3 ^ES ^EE ^EI ^ED ^ET ^10002"
-/* [  3] */ "Sapatas... ^E3 ^ES ^EE ^EI ^ED ^ET ^10003"
-}
-
 'GDLG' ID_ADDON_DLG Modal 40 40 505 540 "Armaduras" {
 /* [  1] */ Button 380 500 110 23 LargePlain "Inserir"
 /* [  2] */ Button 260 500 110 23 LargePlain "Fechar"
