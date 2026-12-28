@@ -6,7 +6,8 @@
 }
 
 'STR#' ID_ADDON_MENU "Strings for the Menu" {
-/* [  1] */ "Inserir armaduras... ^E3 ^ES ^EE ^EI ^ED ^ET ^10001"
+/* [  1] */ "Armaduras"
+/* [  2] */ "Inserir armaduras... ^E3 ^ES ^EE ^EI ^ED ^ET ^10001"
 }
 
 'GDLG' ID_ADDON_DLG Modal 40 40 505 540 "Armaduras" {
