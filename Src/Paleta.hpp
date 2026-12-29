@@ -15,7 +15,6 @@ public:
 private:
     virtual void ButtonClicked (const DG::ButtonClickEvent& ev) override
     {
-        Msg (U ("Paleta: clique recebido."));
         if (ev.GetSource () == &slab) RunCommand ();
         else if (ev.GetSource () == &footing) RunFooting ();
         else if (ev.GetSource () == &column) RunColumns ();
@@ -29,7 +28,6 @@ private:
 static GS::Ref<IronPalette> ironPalette;
 static void TogglePalette ()
 {
-    Msg (U ("Paleta: comando recebido."));
     if (ironPalette == nullptr) { ironPalette = new IronPalette (); ironPalette->Show (); }
     else if (ironPalette->IsVisible ()) ironPalette->Hide ();
     else ironPalette->Show ();

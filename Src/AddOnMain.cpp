@@ -122,6 +122,7 @@ class RebarDialog : public DG::ModalDialog,
 {
 public:
     rebar::Params params;
+    DG::SetAndRestoreEditUpdateDelay delay { 300 };
 
     explicit RebarDialog (const Host& h) :
         DG::ModalDialog (ACAPI_GetOwnResModule (), ID_ADDON_DLG, ACAPI_GetOwnResModule ()),

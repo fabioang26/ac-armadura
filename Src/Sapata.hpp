@@ -26,6 +26,8 @@ class FootingDialog : public DG::ModalDialog, public DG::ButtonItemObserver, pub
 {
 public:
     rebar::Footing f;
+    double pa = 0, pb = 0; // pilar seleccionado (mm), 0 = usar os campos
+    DG::SetAndRestoreEditUpdateDelay delay { 300 };
     double lenX = 1200, lenY = 1200, depth = 400; // mm, so para sapatas a partir de pilares
     FootingDialog () : DG::ModalDialog (ACAPI_GetOwnResModule (), ID_FOOTING_DLG, ACAPI_GetOwnResModule ()),
         ok (GetReference (), 1), cancel (GetReference (), 2), view (GetReference (), 27)
@@ -60,6 +62,7 @@ private:
     virtual void UserItemUpdate (const DG::UserItemUpdateEvent& ev) override
     {
         std::vector<rebar::Bar> bars; std::string why;
+        if (Read (true) && pa > 0) { f.colA = pa; f.colB = pb; }
         if (Read (true)) rebar::FootingBars (-lenX / 2000, lenX / 2000, -lenY / 2000, lenY / 2000, 0, depth / 1000, f, bars, why);
         DrawBars (ev, view, bars);
     }
@@ -76,6 +79,7 @@ static void RunFooting ()
     if (hosts.empty () && cols.empty ()) { Msg (U ("Seleccione pilares (ou lajes rectangulares que representem as sapatas).\n" + problems + slabProblems)); return; }
     problems += slabProblems;
     FootingDialog dialog;
+    if (!cols.empty ()) { dialog.pa = cols[0].a * 1000; dialog.pb = cols[0].b * 1000; }
     if (!dialog.Invoke ()) return;
     std::vector<rebar::Bar> all;
     const GSErrCode err = ACAPI_CallUndoableCommand (U ("Inserir sapatas"), [&] () -> GSErrCode {

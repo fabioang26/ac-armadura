@@ -6,6 +6,8 @@ class ColumnDialog : public DG::ModalDialog, public DG::ButtonItemObserver, publ
 {
 public:
     rebar::Column c;
+    double pa = 0.25, pb = 0.25, ph = 3.0; // pilar mostrado no desenho
+    DG::SetAndRestoreEditUpdateDelay delay { 300 };
     ColumnDialog () : DG::ModalDialog (ACAPI_GetOwnResModule (), ID_COLUMN_DLG, ACAPI_GetOwnResModule ()),
         ok (GetReference (), 1), cancel (GetReference (), 2), view (GetReference (), 19)
     {
@@ -37,7 +39,7 @@ private:
     virtual void UserItemUpdate (const DG::UserItemUpdateEvent& ev) override
     {
         std::vector<rebar::Bar> bars; std::string why;
-        if (Read (true)) rebar::ColumnBars (0.25, 0.25, 0, 3.0, c, bars, why);
+        if (Read (true)) rebar::ColumnBars (pa, pb, 0, ph, c, bars, why);
         DrawBars (ev, view, bars);
     }
     virtual void RealEditChanged (const DG::RealEditChangeEvent&) override { view.Redraw (); }
@@ -46,14 +48,11 @@ private:
 static void RunColumns ()
 {
     std::string problems;
-    Msg (U ("Pilares, passo 1: comando recebido."));
     const std::vector<Col> cols = ReadColumns (problems);
-    for (const Col& col : cols)
-        Msg (U ("Pilares, passo 2: pilar lido, " + std::to_string (col.a) + " x " + std::to_string (col.b) + " m, altura " + std::to_string (col.h) + " m, base " + std::to_string (col.base) + " m."));
     if (cols.empty ()) { Msg (U ("Seleccione um ou mais pilares rectangulares.\n" + problems)); return; }
     ColumnDialog dialog;
-    if (!dialog.Invoke ()) { Msg (U ("Pilares, passo 3: a janela fechou sem inserir.")); return; }
-    Msg (U ("Pilares, passo 3: a inserir."));
+    dialog.pa = cols[0].a; dialog.pb = cols[0].b; dialog.ph = cols[0].h;
+    if (!dialog.Invoke ()) return;
     std::vector<rebar::Bar> all;
     const GSErrCode err = ACAPI_CallUndoableCommand (U ("Armar pilares"), [&] () -> GSErrCode {
         for (const Col& col : cols) {
