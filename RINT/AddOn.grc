@@ -11,9 +11,10 @@
 /* [  3] */ "Lajes e paredes... ^E3 ^ES ^EE ^EI ^ED ^ET ^10002"
 /* [  4] */ "Sapatas... ^E3 ^ES ^EE ^EI ^ED ^ET ^10003"
 /* [  5] */ "Paleta de ferro ^E3 ^ES ^EE ^EI ^ED ^ET ^10001"
+/* [  6] */ "Pilares... ^E3 ^ES ^EE ^EI ^ED ^ET ^10003"
 }
 
-'GDLG' ID_ADDON_DLG Modal 40 40 505 540 "Armaduras" {
+'GDLG' ID_ADDON_DLG Modal 40 40 870 540 "Armaduras" {
 /* [  1] */ Button 380 500 110 23 LargePlain "Inserir"
 /* [  2] */ Button 260 500 110 23 LargePlain "Fechar"
 /* [  3] */ Button 15 290 200 23 LargePlain "Sugerir (opiniao)"
@@ -42,6 +43,7 @@
 /* [ 26] */ LeftText 15 255 145 23 LargePlain vCenter "Vao (m), 0 = auto"
 /* [ 27] */ RealEdit 165 255 70 23 LargePlain "" ""
 /* [ 28] */ LeftText 15 325 475 165 SmallPlain vTop ""
+/* [ 29] */ UserItem 505 15 340 470
 }
 
 'DLGH' ID_ADDON_DLG DLG_Armaduras {
@@ -73,10 +75,11 @@
 26	""	LeftText_25
 27	""	RealEdit_26
 28	""	LeftText_27
+29	""	UserItem_Desenho
 }
 
 
-'GDLG' ID_FOOTING_DLG Modal 40 40 340 470 "Sapata" {
+'GDLG' ID_FOOTING_DLG Modal 40 40 700 470 "Sapata" {
 /* [  1] */ Button 215 430 110 23 LargePlain "Inserir"
 /* [  2] */ Button 95 430 110 23 LargePlain "Fechar"
 /* [  3] */ LeftText 15 15 200 23 LargePlain vCenter "Recobrimento (mm)"
@@ -103,6 +106,7 @@
 /* [24] */ RealEdit 230 335 95 23 LargePlain "" ""
 /* [25] */ LeftText 15 367 200 23 LargePlain vCenter "Sapata (pilares): altura (mm)"
 /* [26] */ RealEdit 230 367 95 23 LargePlain "" ""
+/* [ 27] */ UserItem 345 15 340 400
 }
 
 'DLGH' ID_FOOTING_DLG DLG_Sapata {
@@ -132,15 +136,63 @@
 24	""	Item_24
 25	""	Item_25
 26	""	Item_26
+27	""	UserItem_Desenho
 }
 
 
-'GDLG' ID_PALETTE_DLG Palette | topCaption | close 0 0 200 100 "Ferro" {
+'GDLG' ID_PALETTE_DLG Palette | topCaption | close 0 0 200 144 "Ferro" {
 /* [  1] */ Button 10 10 180 36 LargePlain "Lajes e paredes"
 /* [  2] */ Button 10 54 180 36 LargePlain "Sapatas"
+/* [  3] */ Button 10 98 180 36 LargePlain "Pilares"
 }
 
 'DLGH' ID_PALETTE_DLG DLG_Paleta {
 1	""	Button_Laje
 2	""	Button_Sapata
+3	""	Button_Pilar
+}
+
+
+'GDLG' ID_COLUMN_DLG Modal 40 40 700 310 "Pilar" {
+/* [  1] */ Button 215 270 110 23 LargePlain "Inserir"
+/* [  2] */ Button 95 270 110 23 LargePlain "Fechar"
+/* [3] */ LeftText 15 15 200 23 LargePlain vCenter "Recobrimento (mm)"
+/* [4] */ RealEdit 230 15 95 23 LargePlain "" ""
+/* [5] */ LeftText 15 45 200 23 LargePlain vCenter "Diam. dos varoes (mm)"
+/* [6] */ RealEdit 230 45 95 23 LargePlain "" ""
+/* [7] */ LeftText 15 75 200 23 LargePlain vCenter "Varoes por face, lado A"
+/* [8] */ RealEdit 230 75 95 23 LargePlain "" ""
+/* [9] */ LeftText 15 105 200 23 LargePlain vCenter "Varoes por face, lado B"
+/* [10] */ RealEdit 230 105 95 23 LargePlain "" ""
+/* [11] */ LeftText 15 135 200 23 LargePlain vCenter "Diam. estribos (mm)"
+/* [12] */ RealEdit 230 135 95 23 LargePlain "" ""
+/* [13] */ LeftText 15 165 200 23 LargePlain vCenter "Espacamento estribos (mm)"
+/* [14] */ RealEdit 230 165 95 23 LargePlain "" ""
+/* [15] */ LeftText 15 195 200 23 LargePlain vCenter "Espac. na emenda (mm)"
+/* [16] */ RealEdit 230 195 95 23 LargePlain "" ""
+/* [17] */ LeftText 15 225 200 23 LargePlain vCenter "Emenda (x diametro)"
+/* [18] */ RealEdit 230 225 95 23 LargePlain "" ""
+/* [ 19] */ UserItem 345 15 340 240
+}
+
+'DLGH' ID_COLUMN_DLG DLG_Pilar {
+1	""	Item_1
+2	""	Item_2
+3	""	Item_3
+4	""	Item_4
+5	""	Item_5
+6	""	Item_6
+7	""	Item_7
+8	""	Item_8
+9	""	Item_9
+10	""	Item_10
+11	""	Item_11
+12	""	Item_12
+13	""	Item_13
+14	""	Item_14
+15	""	Item_15
+16	""	Item_16
+17	""	Item_17
+18	""	Item_18
+19	""	UserItem_Desenho
 }
