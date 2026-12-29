@@ -8,5 +8,6 @@
 #define ID_PALETTE_DLG		32710
 #define ID_COLUMN_DLG		32720
 #define ID_BEAM_DLG			32730
+#define ID_LIBRARY_DLG		32740
 
 #endif

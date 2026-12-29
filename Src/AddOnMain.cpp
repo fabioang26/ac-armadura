@@ -4,6 +4,8 @@
 #include "ResourceIds.hpp"
 #include "Rebar.hpp"
 #include "SapataGeo.hpp"
+#include "Pecas.hpp"
+#include <map>
 #include "RS.hpp"
 #include "DGModule.hpp"
 #include "UniString.hpp"
@@ -298,7 +300,7 @@ static GSErrCode CreateMorph (short floorInd, const std::vector<rebar::Bar>& bar
     void* body = nullptr;
     err = ACAPI_Body_Create (nullptr, nullptr, &body);
     if (err != NoError) return err;
-    for (const rebar::Bar& bar : bars) AddBar (body, bar);
+    for (const rebar::Bar& bar : pecas::Desenho (bars)) AddBar (body, bar);
 
     API_ElementMemo memo {};
     err = ACAPI_Body_Finish (body, &memo.morphBody, &memo.morphMaterialMapTable);
@@ -319,32 +321,39 @@ static std::string Num (double v)
 
 static void Report (const std::vector<rebar::Bar>& bars, std::string text)
 {
-    std::string csv = "Diametro (mm);Quantidade;Comprimento (m);Massa (kg)\n";
-    double total = 0;
-    for (const auto& row : rebar::Schedule (bars)) {
-        csv += std::to_string (row.diam) + ";" + std::to_string (row.count) + ";" + Num (row.metres) + ";" + Num (row.kg) + "\n";
-        text += "Diam. " + std::to_string (row.diam) + ": " + std::to_string (row.count) + " varoes, " + Num (row.metres) + " m, " + Num (row.kg) + " kg\n";
-        total += row.kg;
+    std::map<std::pair<int, std::string>, int> list; // diametro e medidas -> quantidade
+    std::map<int, std::pair<double, int>> byDiam;    // metros, pecas
+    for (const auto& p : pecas::Juntar (pecas::Emendar (bars))) {
+        std::string m;
+        for (long v : p.lados) m += (m.empty () ? "" : "+") + std::to_string (v);
+        ++list[{ p.diam, (p.closed ? "estribo " : "") + m + " mm, corte " + Num (p.corte) + " m" }];
+        byDiam[p.diam].first += p.corte; ++byDiam[p.diam].second;
     }
-    text += "Total: " + Num (total) + " kg (sem emendas, amarracoes nem desperdicio)\n";
-    int longBars = 0;
-    for (const auto& b : bars) if (rebar::Length (b) > 12.0) ++longBars;
-    if (longBars > 0) text += "Atencao: " + std::to_string (longBars) + " varoes com mais de 12 m precisam de emenda.\n";
-
+    std::string csv = "Diametro (mm);Pecas;Comprimento de corte (m);Massa (kg)\n", head;
+    double total = 0;
+    for (const auto& r : byDiam) {
+        const double kg = r.second.first * 3.14159265 * r.first * r.first / 4.0 * 7850.0 / 1e6;
+        csv += std::to_string (r.first) + ";" + std::to_string (r.second.second) + ";" + Num (r.second.first) + ";" + Num (kg) + "\n";
+        total += kg;
+    }
+    head = "Total: " + Num (total) + " kg (sem desperdicio)\n";
+    int lines = 0;
+    for (const auto& r : list)
+        if (++lines <= 12) head += std::to_string (r.second) + " x D" + std::to_string (r.first.first) + ": " + r.first.second + "\n";
+    if (lines > 12) head += "... e mais " + std::to_string (lines - 12) + " medidas\n";
     const char* home = std::getenv ("USERPROFILE");
     if (home == nullptr) home = std::getenv ("HOME");
     if (home != nullptr) {
-        const std::string path = std::string (home) + "/mapa_aco.csv";
-        std::ofstream f (path);
+        std::ofstream f (std::string (home) + "/mapa_aco.csv");
         f << csv;
-        text += f.good () ? "Mapa gravado em " + path + "\n" : "Nao foi possivel gravar o ficheiro CSV.\n";
     }
-    Msg (U (text));
+    Msg (U (head + text));
 }
 
 #include "Sapata.hpp"
 #include "Pilar.hpp"
 #include "Viga.hpp"
+#include "Biblioteca.hpp"
 
 static void RunCommand ()
 {
@@ -392,6 +401,8 @@ static GSErrCode MenuCommandHandler (const API_MenuParams* menuParams)
         RunColumns ();
     else if (menuParams->menuItemRef.menuResID == AddOnMenuID && menuParams->menuItemRef.itemIndex == 5)
         RunBeams ();
+    else if (menuParams->menuItemRef.menuResID == AddOnMenuID && menuParams->menuItemRef.itemIndex == 6)
+        RunLibrary ();
     return NoError;
 }
 

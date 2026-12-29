@@ -6,12 +6,12 @@ class IronPalette : public DG::Palette, public DG::ButtonItemObserver, public DG
 {
 public:
     IronPalette () : DG::Palette (ACAPI_GetOwnResModule (), ID_PALETTE_DLG, ACAPI_GetOwnResModule (), PaletteGuid),
-        slab (GetReference (), 1), footing (GetReference (), 2), column (GetReference (), 3), beam (GetReference (), 4)
+        slab (GetReference (), 1), footing (GetReference (), 2), column (GetReference (), 3), beam (GetReference (), 4), library (GetReference (), 5)
     {
-        Attach (*this); slab.Attach (*this); footing.Attach (*this); column.Attach (*this); beam.Attach (*this);
+        Attach (*this); slab.Attach (*this); footing.Attach (*this); column.Attach (*this); beam.Attach (*this); library.Attach (*this);
         BeginEventProcessing ();
     }
-    ~IronPalette () { slab.Detach (*this); footing.Detach (*this); column.Detach (*this); beam.Detach (*this); Detach (*this); EndEventProcessing (); }
+    ~IronPalette () { slab.Detach (*this); footing.Detach (*this); column.Detach (*this); beam.Detach (*this); library.Detach (*this); Detach (*this); EndEventProcessing (); }
 private:
     virtual void ButtonClicked (const DG::ButtonClickEvent& ev) override
     {
@@ -19,12 +19,13 @@ private:
         else if (ev.GetSource () == &footing) RunFooting ();
         else if (ev.GetSource () == &column) RunColumns ();
         else if (ev.GetSource () == &beam) RunBeams ();
+        else if (ev.GetSource () == &library) RunLibrary ();
     }
     virtual void PanelCloseRequested (const DG::PanelCloseRequestEvent&, bool* accepted) override
     {
         Hide (); *accepted = true;
     }
-    DG::Button slab, footing, column, beam;
+    DG::Button slab, footing, column, beam, library;
 };
 static GS::Ref<IronPalette> ironPalette;
 static void TogglePalette ()
