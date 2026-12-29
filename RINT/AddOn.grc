@@ -13,6 +13,7 @@
 /* [  5] */ "Paleta de ferro ^E3 ^ES ^EE ^EI ^ED ^ET ^10001"
 /* [  6] */ "Pilares... ^E3 ^ES ^EE ^EI ^ED ^ET ^10003"
 /* [  7] */ "Vigas... ^E3 ^ES ^EE ^EI ^ED ^ET ^10002"
+/* [  8] */ "Biblioteca... ^E3 ^ES ^EE ^EI ^ED ^ET ^10001"
 }
 
 'GDLG' ID_ADDON_DLG Modal 40 40 870 540 "Armaduras" {
@@ -141,11 +142,12 @@
 }
 
 
-'GDLG' ID_PALETTE_DLG Palette | topCaption | close 0 0 200 188 "Ferro" {
+'GDLG' ID_PALETTE_DLG Palette | topCaption | close 0 0 200 232 "Ferro" {
 /* [  1] */ Button 10 10 180 36 LargePlain "Lajes e paredes"
 /* [  2] */ Button 10 54 180 36 LargePlain "Sapatas"
 /* [  3] */ Button 10 98 180 36 LargePlain "Pilares"
 /* [  4] */ Button 10 142 180 36 LargePlain "Vigas"
+/* [  5] */ Button 10 186 180 36 LargePlain "Biblioteca"
 }
 
 'DLGH' ID_PALETTE_DLG DLG_Paleta {
@@ -153,6 +155,7 @@
 2	""	Button_Sapata
 3	""	Button_Pilar
 4	""	Button_Viga
+5	""	Button_Biblioteca
 }
 
 
@@ -247,4 +250,25 @@
 19	""	Item_19
 20	""	Item_20
 21	""	Item_21
+}
+
+
+'GDLG' ID_LIBRARY_DLG Modal 40 40 340 280 "Biblioteca" {
+/* [  1] */ Button 20 15 300 32 LargePlain "S1 - Sapata 1,20 x 1,20 x 0,40"
+/* [  2] */ Button 20 55 300 32 LargePlain "P1 - Pilar 25 x 25, altura 3,00"
+/* [  3] */ Button 20 95 300 32 LargePlain "V1 - Viga 25 x 40"
+/* [  4] */ Button 20 135 300 32 LargePlain "L1 - Lintel 20 x 20"
+/* [  5] */ Button 210 240 110 23 LargePlain "Fechar"
+/* [  6] */ LeftText 20 185 200 23 LargePlain vCenter "Cota (m), 0 = habitual"
+/* [  7] */ RealEdit 225 185 95 23 LargePlain "" ""
+}
+
+'DLGH' ID_LIBRARY_DLG DLG_Biblioteca {
+1	""	Item_1
+2	""	Item_2
+3	""	Item_3
+4	""	Item_4
+5	""	Item_5
+6	""	Item_6
+7	""	Item_7
 }
