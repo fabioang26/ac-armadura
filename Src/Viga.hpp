@@ -45,6 +45,22 @@ private:
     virtual void RealEditChanged (const DG::RealEditChangeEvent&) override { view.Redraw (); }
 
 };
+// cota do topo do betao em relacao ao piso, qualquer que seja o ponto de referencia da viga
+static bool BeamTop (const API_Element& el, double& top)
+{
+    API_Box3D box {};
+    API_Elem_Head head = el.header;
+    if (ACAPI_Element_CalcBounds (&head, &box) != NoError) return false;
+    API_StoryInfo info {};
+    if (ACAPI_ProjectSetting_GetStorySettings (&info) != NoError) return false;
+    bool found = false;
+    if (el.header.floorInd >= info.firstStory && el.header.floorInd <= info.lastStory) {
+        top = box.zMax - (*info.data)[el.header.floorInd - info.firstStory].level;
+        found = true;
+    }
+    BMKillHandle ((GSHandle*) &info.data);
+    return found;
+}
 struct Viga { short floorInd; double x, y, ang, len, w, h, top; };
 static void RunBeams ()
 {
@@ -61,9 +77,11 @@ static void RunBeams ()
             if (ACAPI_Element_GetMemo (el.header.guid, &memo, APIMemoMask_BeamSegment) != NoError || memo.beamSegments == nullptr) continue;
             const auto& seg = memo.beamSegments[0].assemblySegmentData;
             const double dx = el.beam.endC.x - el.beam.begC.x, dy = el.beam.endC.y - el.beam.begC.y;
-            if (seg.circleBased) problems += "- Ignorado: viga circular\n";
+            double top = 0;
+            if (!BeamTop (el, top)) problems += "- Ignorado: nao foi possivel ler a cota da viga\n";
+            else if (seg.circleBased) problems += "- Ignorado: viga circular\n";
             else beams.push_back ({ el.header.floorInd, el.beam.begC.x, el.beam.begC.y, std::atan2 (dy, dx), std::hypot (dx, dy),
-                                    seg.nominalWidth, seg.nominalHeight, el.beam.level });
+                                    seg.nominalWidth, seg.nominalHeight, top });
             ACAPI_DisposeElemMemoHdls (&memo);
         }
     if (beams.empty ()) { Msg (U ("Seleccione uma ou mais vigas rectas.\n" + problems)); return; }
