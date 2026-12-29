@@ -7,9 +7,10 @@
 
 'STR#' ID_ADDON_MENU "Strings for the Menu" {
 /* [  1] */ "Armaduras"
-/* [  2] */ "Lajes e paredes... ^E3 ^ES ^EE ^EI ^ED ^ET ^10002"
-/* [  3] */ "Sapatas... ^E3 ^ES ^EE ^EI ^ED ^ET ^10003"
-/* [  4] */ "Paleta de ferro ^E3 ^ES ^EE ^EI ^ED ^ET ^10001"
+/* [  2] */ "Ferro"
+/* [  3] */ "Lajes e paredes... ^E3 ^ES ^EE ^EI ^ED ^ET ^10002"
+/* [  4] */ "Sapatas... ^E3 ^ES ^EE ^EI ^ED ^ET ^10003"
+/* [  5] */ "Paleta de ferro ^E3 ^ES ^EE ^EI ^ED ^ET ^10001"
 }
 
 'GDLG' ID_ADDON_DLG Modal 40 40 505 540 "Armaduras" {
