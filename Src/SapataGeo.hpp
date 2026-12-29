@@ -32,7 +32,7 @@ inline bool FootingBars (double x0, double x1, double y0, double y1, double zTop
         out.push_back ({ { x, y, foot }, { x + sx * 0.2, y, foot }, f.starter });
     }
     const double ex = ix + ds / 2 + dt / 2, ey = iy + ds / 2 + dt / 2;
-    for (double z : Positions (foot + 0.05, top - 0.05, f.stSpac / 1000)) {
+    for (double z : Positions (foot + 0.05, zTop - 0.05, f.stSpac / 1000)) {
         out.push_back ({ { cx - ex, cy - ey, z }, { cx + ex, cy - ey, z }, f.stDiam });
         out.push_back ({ { cx + ex, cy - ey, z }, { cx + ex, cy + ey, z }, f.stDiam });
         out.push_back ({ { cx + ex, cy + ey, z }, { cx - ex, cy + ey, z }, f.stDiam });

@@ -6,23 +6,24 @@ class IronPalette : public DG::Palette, public DG::ButtonItemObserver, public DG
 {
 public:
     IronPalette () : DG::Palette (ACAPI_GetOwnResModule (), ID_PALETTE_DLG, ACAPI_GetOwnResModule (), PaletteGuid),
-        slab (GetReference (), 1), footing (GetReference (), 2)
+        slab (GetReference (), 1), footing (GetReference (), 2), column (GetReference (), 3)
     {
-        Attach (*this); slab.Attach (*this); footing.Attach (*this);
+        Attach (*this); slab.Attach (*this); footing.Attach (*this); column.Attach (*this);
         BeginEventProcessing ();
     }
-    ~IronPalette () { slab.Detach (*this); footing.Detach (*this); Detach (*this); EndEventProcessing (); }
+    ~IronPalette () { slab.Detach (*this); footing.Detach (*this); column.Detach (*this); Detach (*this); EndEventProcessing (); }
 private:
     virtual void ButtonClicked (const DG::ButtonClickEvent& ev) override
     {
         if (ev.GetSource () == &slab) RunCommand ();
         else if (ev.GetSource () == &footing) RunFooting ();
+        else if (ev.GetSource () == &column) RunColumns ();
     }
     virtual void PanelCloseRequested (const DG::PanelCloseRequestEvent&, bool* accepted) override
     {
         Hide (); *accepted = true;
     }
-    DG::Button slab, footing;
+    DG::Button slab, footing, column;
 };
 static GS::Ref<IronPalette> ironPalette;
 static void TogglePalette ()

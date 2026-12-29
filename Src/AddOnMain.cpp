@@ -113,9 +113,12 @@ static std::vector<Host> ReadSelection (std::string& problems)
     return hosts;
 }
 
+#include "Desenho.hpp"
+
 class RebarDialog : public DG::ModalDialog,
                     public DG::ButtonItemObserver,
-                    public DG::CompoundItemObserver
+                    public DG::CompoundItemObserver,
+    public DG::RealEditObserver, public DG::CheckItemObserver, public DG::UserItemObserver
 {
 public:
     rebar::Params params;
@@ -134,7 +137,7 @@ public:
         topMesh (GetReference (), 17),
         fck (GetReference (), 19), fyk (GetReference (), 21),
         gk (GetReference (), 23), qk (GetReference (), 25), span (GetReference (), 27),
-        opinion (GetReference (), 28)
+        opinion (GetReference (), 28), view (GetReference (), 29)
     {
         AttachToAllItems (*this);
 
@@ -166,11 +169,11 @@ private:
         return false;
     }
 
-    bool ReadParams ()
+    bool ReadParams (bool quiet = false)
     {
-        if (!ValidDiam (diamX.GetValue ()) || !ValidDiam (diamY.GetValue ())) { Msg (U ("Diametro invalido. Use 6, 8, 10, 12, 14, 16, 20, 25 ou 32 mm.")); return false; }
-        if (spacX.GetValue () < 50 || spacY.GetValue () < 50 || spacX.GetValue () > 1000 || spacY.GetValue () > 1000) { Msg (U ("Espacamento entre 50 e 1000 mm.")); return false; }
-        if (cover.GetValue () < 10 || cover.GetValue () > 100) { Msg (U ("Recobrimento entre 10 e 100 mm.")); return false; }
+        if (!ValidDiam (diamX.GetValue ()) || !ValidDiam (diamY.GetValue ())) { if (!quiet) Msg (U ("Diametro invalido. Use 6, 8, 10, 12, 14, 16, 20, 25 ou 32 mm.")); return false; }
+        if (spacX.GetValue () < 50 || spacY.GetValue () < 50 || spacX.GetValue () > 1000 || spacY.GetValue () > 1000) { if (!quiet) Msg (U ("Espacamento entre 50 e 1000 mm.")); return false; }
+        if (cover.GetValue () < 10 || cover.GetValue () > 100) { if (!quiet) Msg (U ("Recobrimento entre 10 e 100 mm.")); return false; }
         params.coverMm = cover.GetValue ();
         params.diamX = static_cast<int> (diamX.GetValue () + 0.5);
         params.diamY = static_cast<int> (diamY.GetValue () + 0.5);
@@ -204,6 +207,7 @@ private:
         spacX.SetValue (mainIsX ? s.spacMainMm : s.spacSecMm);
         diamY.SetValue (mainIsX ? s.diamSec : s.diamMain);
         spacY.SetValue (mainIsX ? s.spacSecMm : s.spacMainMm);
+        view.Redraw ();
     }
 
     virtual void ButtonClicked (const DG::ButtonClickEvent& ev) override
@@ -225,6 +229,19 @@ private:
     DG::CheckBox topMesh;
     DG::RealEdit fck, fyk, gk, qk, span;
     DG::LeftText opinion;
+    DG::UserItem view;
+    virtual void UserItemUpdate (const DG::UserItemUpdateEvent& ev) override
+    {
+        std::vector<rebar::Bar> bars; std::string why;
+        if (ReadParams (true)) {
+            if (host.isSlab) rebar::SlabBars (host.rings, host.zTop, host.thickness, params, bars, why);
+            else rebar::WallBars (host.beg, host.end, host.sA, host.sB, host.z0, host.height, host.openings, params, bars, why);
+        }
+        DrawBars (ev, view, bars);
+    }
+    virtual void RealEditChanged (const DG::RealEditChangeEvent&) override { view.Redraw (); }
+    virtual void CheckItemChanged (const DG::CheckItemChangeEvent&) override { view.Redraw (); }
+
 };
 
 // Junta um varao (prisma de 8 lados) ao corpo do morph
@@ -325,6 +342,7 @@ static void Report (const std::vector<rebar::Bar>& bars, std::string text)
 }
 
 #include "Sapata.hpp"
+#include "Pilar.hpp"
 
 static void RunCommand ()
 {
@@ -368,6 +386,8 @@ static GSErrCode MenuCommandHandler (const API_MenuParams* menuParams)
         RunFooting ();
     else if (menuParams->menuItemRef.menuResID == AddOnMenuID && menuParams->menuItemRef.itemIndex == 3)
         TogglePalette ();
+    else if (menuParams->menuItemRef.menuResID == AddOnMenuID && menuParams->menuItemRef.itemIndex == 4)
+        RunColumns ();
     return NoError;
 }
 
