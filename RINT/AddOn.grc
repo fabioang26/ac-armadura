@@ -76,9 +76,9 @@
 }
 
 
-'GDLG' ID_FOOTING_DLG Modal 40 40 340 360 "Sapata" {
-/* [  1] */ Button 215 320 110 23 LargePlain "Inserir"
-/* [  2] */ Button 95 320 110 23 LargePlain "Fechar"
+'GDLG' ID_FOOTING_DLG Modal 40 40 340 470 "Sapata" {
+/* [  1] */ Button 215 430 110 23 LargePlain "Inserir"
+/* [  2] */ Button 95 430 110 23 LargePlain "Fechar"
 /* [  3] */ LeftText 15 15 200 23 LargePlain vCenter "Recobrimento (mm)"
 /* [  4] */ RealEdit 230 15 95 23 LargePlain "" ""
 /* [  5] */ LeftText 15 47 200 23 LargePlain vCenter "Diam. da malha (mm)"
@@ -97,6 +97,12 @@
 /* [ 18] */ RealEdit 230 239 95 23 LargePlain "" ""
 /* [ 19] */ LeftText 15 271 200 23 LargePlain vCenter "Espacamento estribos (mm)"
 /* [ 20] */ RealEdit 230 271 95 23 LargePlain "" ""
+/* [21] */ LeftText 15 303 200 23 LargePlain vCenter "Sapata (pilares): lado A (mm)"
+/* [22] */ RealEdit 230 303 95 23 LargePlain "" ""
+/* [23] */ LeftText 15 335 200 23 LargePlain vCenter "Sapata (pilares): lado B (mm)"
+/* [24] */ RealEdit 230 335 95 23 LargePlain "" ""
+/* [25] */ LeftText 15 367 200 23 LargePlain vCenter "Sapata (pilares): altura (mm)"
+/* [26] */ RealEdit 230 367 95 23 LargePlain "" ""
 }
 
 'DLGH' ID_FOOTING_DLG DLG_Sapata {
@@ -120,6 +126,12 @@
 18	""	Item_18
 19	""	Item_19
 20	""	Item_20
+21	""	Item_21
+22	""	Item_22
+23	""	Item_23
+24	""	Item_24
+25	""	Item_25
+26	""	Item_26
 }
 
 
