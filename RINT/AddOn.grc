@@ -12,6 +12,7 @@
 /* [  4] */ "Sapatas... ^E3 ^ES ^EE ^EI ^ED ^ET ^10003"
 /* [  5] */ "Paleta de ferro ^E3 ^ES ^EE ^EI ^ED ^ET ^10001"
 /* [  6] */ "Pilares... ^E3 ^ES ^EE ^EI ^ED ^ET ^10003"
+/* [  7] */ "Vigas... ^E3 ^ES ^EE ^EI ^ED ^ET ^10002"
 }
 
 'GDLG' ID_ADDON_DLG Modal 40 40 870 540 "Armaduras" {
@@ -140,16 +141,18 @@
 }
 
 
-'GDLG' ID_PALETTE_DLG Palette | topCaption | close 0 0 200 144 "Ferro" {
+'GDLG' ID_PALETTE_DLG Palette | topCaption | close 0 0 200 188 "Ferro" {
 /* [  1] */ Button 10 10 180 36 LargePlain "Lajes e paredes"
 /* [  2] */ Button 10 54 180 36 LargePlain "Sapatas"
 /* [  3] */ Button 10 98 180 36 LargePlain "Pilares"
+/* [  4] */ Button 10 142 180 36 LargePlain "Vigas"
 }
 
 'DLGH' ID_PALETTE_DLG DLG_Paleta {
 1	""	Button_Laje
 2	""	Button_Sapata
 3	""	Button_Pilar
+4	""	Button_Viga
 }
 
 
@@ -195,4 +198,53 @@
 17	""	Item_17
 18	""	Item_18
 19	""	UserItem_Desenho
+}
+
+
+'GDLG' ID_BEAM_DLG Modal 40 40 700 340 "Viga" {
+/* [  1] */ Button 215 300 110 23 LargePlain "Inserir"
+/* [  2] */ Button 95 300 110 23 LargePlain "Fechar"
+/* [3] */ LeftText 15 15 200 23 LargePlain vCenter "Recobrimento (mm)"
+/* [4] */ RealEdit 230 15 95 23 LargePlain "" ""
+/* [5] */ LeftText 15 45 200 23 LargePlain vCenter "Diam. inferior (mm)"
+/* [6] */ RealEdit 230 45 95 23 LargePlain "" ""
+/* [7] */ LeftText 15 75 200 23 LargePlain vCenter "Varoes inferiores"
+/* [8] */ RealEdit 230 75 95 23 LargePlain "" ""
+/* [9] */ LeftText 15 105 200 23 LargePlain vCenter "Diam. superior (mm)"
+/* [10] */ RealEdit 230 105 95 23 LargePlain "" ""
+/* [11] */ LeftText 15 135 200 23 LargePlain vCenter "Varoes superiores"
+/* [12] */ RealEdit 230 135 95 23 LargePlain "" ""
+/* [13] */ LeftText 15 165 200 23 LargePlain vCenter "Diam. estribos (mm)"
+/* [14] */ RealEdit 230 165 95 23 LargePlain "" ""
+/* [15] */ LeftText 15 195 200 23 LargePlain vCenter "Espacamento ao meio (mm)"
+/* [16] */ RealEdit 230 195 95 23 LargePlain "" ""
+/* [17] */ LeftText 15 225 200 23 LargePlain vCenter "Espacamento nos apoios (mm)"
+/* [18] */ RealEdit 230 225 95 23 LargePlain "" ""
+/* [19] */ LeftText 15 255 200 23 LargePlain vCenter "Largura do apoio (mm)"
+/* [20] */ RealEdit 230 255 95 23 LargePlain "" ""
+/* [ 21] */ UserItem 345 15 340 270
+}
+
+'DLGH' ID_BEAM_DLG DLG_Viga {
+1	""	Item_1
+2	""	Item_2
+3	""	Item_3
+4	""	Item_4
+5	""	Item_5
+6	""	Item_6
+7	""	Item_7
+8	""	Item_8
+9	""	Item_9
+10	""	Item_10
+11	""	Item_11
+12	""	Item_12
+13	""	Item_13
+14	""	Item_14
+15	""	Item_15
+16	""	Item_16
+17	""	Item_17
+18	""	Item_18
+19	""	Item_19
+20	""	Item_20
+21	""	Item_21
 }
