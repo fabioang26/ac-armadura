@@ -46,10 +46,14 @@ private:
 static void RunColumns ()
 {
     std::string problems;
+    Msg (U ("Pilares, passo 1: comando recebido."));
     const std::vector<Col> cols = ReadColumns (problems);
+    for (const Col& col : cols)
+        Msg (U ("Pilares, passo 2: pilar lido, " + std::to_string (col.a) + " x " + std::to_string (col.b) + " m, altura " + std::to_string (col.h) + " m, base " + std::to_string (col.base) + " m."));
     if (cols.empty ()) { Msg (U ("Seleccione um ou mais pilares rectangulares.\n" + problems)); return; }
     ColumnDialog dialog;
-    if (!dialog.Invoke ()) return;
+    if (!dialog.Invoke ()) { Msg (U ("Pilares, passo 3: a janela fechou sem inserir.")); return; }
+    Msg (U ("Pilares, passo 3: a inserir."));
     std::vector<rebar::Bar> all;
     const GSErrCode err = ACAPI_CallUndoableCommand (U ("Armar pilares"), [&] () -> GSErrCode {
         for (const Col& col : cols) {
