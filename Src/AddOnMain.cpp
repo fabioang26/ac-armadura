@@ -344,6 +344,7 @@ static void Report (const std::vector<rebar::Bar>& bars, std::string text)
 
 #include "Sapata.hpp"
 #include "Pilar.hpp"
+#include "Viga.hpp"
 
 static void RunCommand ()
 {
@@ -389,6 +390,8 @@ static GSErrCode MenuCommandHandler (const API_MenuParams* menuParams)
         TogglePalette ();
     else if (menuParams->menuItemRef.menuResID == AddOnMenuID && menuParams->menuItemRef.itemIndex == 4)
         RunColumns ();
+    else if (menuParams->menuItemRef.menuResID == AddOnMenuID && menuParams->menuItemRef.itemIndex == 5)
+        RunBeams ();
     return NoError;
 }
 

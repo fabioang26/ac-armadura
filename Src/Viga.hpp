@@ -1,0 +1,93 @@
+#pragma once
+// incluido em AddOnMain.cpp depois de Pilar.hpp
+#include "VigaGeo.hpp"
+class BeamDialog : public DG::ModalDialog, public DG::ButtonItemObserver, public DG::CompoundItemObserver,
+    public DG::RealEditObserver, public DG::CheckItemObserver, public DG::UserItemObserver
+{
+public:
+    rebar::Beam c;
+    double len = 4, w = 0.25, h = 0.4; // viga mostrada no desenho
+    DG::SetAndRestoreEditUpdateDelay delay { 300 };
+    BeamDialog () : DG::ModalDialog (ACAPI_GetOwnResModule (), ID_BEAM_DLG, ACAPI_GetOwnResModule ()),
+        ok (GetReference (), 1), cancel (GetReference (), 2), view (GetReference (), 21)
+    {
+        AttachToAllItems (*this);
+        const double v[] = { c.cover, double (c.bot), double (c.nBot), double (c.top), double (c.nTop), double (c.st), c.spac, c.endSpac, c.support };
+        for (short i = 0; i < 9; ++i) { DG::RealEdit e (GetReference (), 4 + 2 * i); e.SetValue (v[i]); }
+    }
+    ~BeamDialog () { DetachFromAllItems (*this); }
+private:
+    static bool Diam (double d) { for (int v : { 6, 8, 10, 12, 14, 16, 20, 25, 32 }) if (std::fabs (d - v) < 1e-6) return true; return false; }
+    bool Read (bool quiet = false)
+    {
+        double v[9];
+        for (short i = 0; i < 9; ++i) { DG::RealEdit e (GetReference (), 4 + 2 * i); v[i] = e.GetValue (); }
+        if (v[0] < 20 || v[0] > 75 || !Diam (v[1]) || v[2] < 2 || v[2] > 8 || !Diam (v[3]) || v[4] < 2 || v[4] > 8 || !Diam (v[5]) ||
+            v[6] < 50 || v[6] > 400 || v[7] < 50 || v[7] > 400 || v[8] < 100 || v[8] > 1500) {
+            if (!quiet) Msg (U ("Valores invalidos. Verifique diametros, numero de varoes, recobrimento e espacamentos.")); return false;
+        }
+        c = { v[0], v[6], v[7], v[8], int (v[1] + 0.5), int (v[2] + 0.5), int (v[3] + 0.5), int (v[4] + 0.5), int (v[5] + 0.5) };
+        return true;
+    }
+    virtual void ButtonClicked (const DG::ButtonClickEvent& ev) override
+    {
+        if (ev.GetSource () == &cancel) PostCloseRequest (DG::ModalDialog::Cancel);
+        else if (ev.GetSource () == &ok && Read ()) PostCloseRequest (DG::ModalDialog::Accept);
+    }
+    DG::Button ok, cancel;
+    DG::UserItem view;
+    virtual void UserItemUpdate (const DG::UserItemUpdateEvent& ev) override
+    {
+        std::vector<rebar::Bar> bars; std::string why;
+        if (Read (true)) rebar::BeamBars (len, w, h, 0, c, bars, why);
+        DrawBars (ev, view, bars);
+    }
+    virtual void RealEditChanged (const DG::RealEditChangeEvent&) override { view.Redraw (); }
+
+};
+struct Viga { short floorInd; double x, y, ang, len, w, h, top; };
+static void RunBeams ()
+{
+    std::string problems;
+    std::vector<Viga> beams;
+    API_SelectionInfo info {}; GS::Array<API_Neig> neigs;
+    const GSErrCode sel = ACAPI_Selection_Get (&info, &neigs, false);
+    BMKillHandle ((GSHandle*) &info.marquee.coords);
+    if (sel == NoError)
+        for (const API_Neig& neig : neigs) {
+            API_Element el {}; el.header.guid = neig.guid;
+            if (ACAPI_Element_Get (&el) != NoError || el.header.type.typeID != API_BeamID) continue;
+            API_ElementMemo memo {};
+            if (ACAPI_Element_GetMemo (el.header.guid, &memo, APIMemoMask_BeamSegment) != NoError || memo.beamSegments == nullptr) continue;
+            const auto& seg = memo.beamSegments[0].assemblySegmentData;
+            const double dx = el.beam.endC.x - el.beam.begC.x, dy = el.beam.endC.y - el.beam.begC.y;
+            if (seg.circleBased) problems += "- Ignorado: viga circular\n";
+            else beams.push_back ({ el.header.floorInd, el.beam.begC.x, el.beam.begC.y, std::atan2 (dy, dx), std::hypot (dx, dy),
+                                    seg.nominalWidth, seg.nominalHeight, el.beam.level });
+            ACAPI_DisposeElemMemoHdls (&memo);
+        }
+    if (beams.empty ()) { Msg (U ("Seleccione uma ou mais vigas rectas.\n" + problems)); return; }
+    BeamDialog dialog;
+    dialog.len = beams[0].len; dialog.w = beams[0].w; dialog.h = beams[0].h;
+    if (!dialog.Invoke ()) return;
+    std::vector<rebar::Bar> all;
+    const GSErrCode err = ACAPI_CallUndoableCommand (U ("Armar vigas"), [&] () -> GSErrCode {
+        for (const Viga& v : beams) {
+            std::vector<rebar::Bar> bars; std::string why;
+            if (!rebar::BeamBars (v.len, v.w, v.h, v.top, dialog.c, bars, why)) { problems += "- Ignorado: " + why + "\n"; continue; }
+            if (bars.size () > 4000) { problems += "- Ignorado: mais de 4000 varoes\n"; continue; }
+            const double cs = std::cos (v.ang), sn = std::sin (v.ang);
+            for (auto& bar : bars)
+                for (auto* p : { &bar.a, &bar.b }) {
+                    const double x = p->x, y = p->y;
+                    p->x = v.x + x * cs - y * sn; p->y = v.y + x * sn + y * cs;
+                }
+            const GSErrCode e = CreateMorph (v.floorInd, bars);
+            if (e != NoError) return e;
+            all.insert (all.end (), bars.begin (), bars.end ());
+        }
+        return NoError;
+    });
+    if (err != NoError) { Msg (U ("Erro do Archicad. Codigo: " + std::to_string (err))); return; }
+    Report (all, "Nota: ancoragem e espacamentos a confirmar pelo projecto de estruturas.\n" + problems);
+}
