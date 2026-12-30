@@ -99,6 +99,7 @@ private:
                 case 6: RunLibrary (1); break;
                 case 7: RunLibrary (2); break;
                 case 8: RunLibrary (3); break;
+                case 10: RunStairs (); break;
                 case 9: Msg (U ("KAZA26\nSeleccione os elementos no projecto e clique no icone de Armaduras.")); break;
                 default: Msg (U ("Esta funcao ainda nao esta disponivel.")); break;
             }

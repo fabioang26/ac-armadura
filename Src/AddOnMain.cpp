@@ -354,6 +354,7 @@ static void Report (const std::vector<rebar::Bar>& bars, std::string text)
 #include "Pilar.hpp"
 #include "Viga.hpp"
 #include "Biblioteca.hpp"
+#include "Escada.hpp"
 
 static void RunCommand ()
 {
