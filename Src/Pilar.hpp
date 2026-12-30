@@ -12,7 +12,7 @@ public:
         ok (GetReference (), 1), cancel (GetReference (), 2), view (GetReference (), 19)
     {
         AttachToAllItems (*this);
-        const double v[] = { c.cover, double (c.diam), double (c.na), double (c.nb), double (c.stDiam), c.spac, c.lapSpac, c.lap };
+        const double v[] = { c.cover, double (c.diam), double (c.na), double (c.nb), double (c.stDiam), c.spac, c.lapSpac, c.arranque };
         for (short i = 0; i < 8; ++i) { DG::RealEdit e (GetReference (), 4 + 2 * i); e.SetValue (v[i]); }
     }
     ~ColumnDialog () { DetachFromAllItems (*this); }
@@ -23,7 +23,7 @@ private:
         double v[8];
         for (short i = 0; i < 8; ++i) { DG::RealEdit e (GetReference (), 4 + 2 * i); v[i] = e.GetValue (); }
         if (v[0] < 20 || v[0] > 75 || !Diam (v[1]) || v[2] < 2 || v[2] > 8 || v[3] < 2 || v[3] > 8 || !Diam (v[4]) ||
-            v[5] < 50 || v[5] > 400 || v[6] < 50 || v[6] > 400 || v[7] < 20 || v[7] > 100) {
+            v[5] < 50 || v[5] > 400 || v[6] < 50 || v[6] > 400) {
             if (!quiet) Msg (U ("Valores invalidos. Verifique diametros, numero de varoes, recobrimento e espacamentos.")); return false;
         }
         c = { v[0], v[5], v[6], v[7], int (v[1] + 0.5), int (v[4] + 0.5), int (v[2] + 0.5), int (v[3] + 0.5) };

@@ -62,7 +62,20 @@ inline std::vector<Peca> Juntar (const std::vector<rebar::Bar>& bars)
 }
 inline std::vector<rebar::Bar> Desenho (const std::vector<rebar::Bar>& bars) // com emendas e ganchos
 {
-    std::vector<rebar::Bar> out = Emendar (bars);
+    // varao continuo + troco de emenda ao lado: sobrepor no mesmo eixo fazia o Archicad esconder esse troco
+    std::vector<rebar::Bar> out = bars;
+    double mx = 0, my = 0;
+    for (const auto& bar : bars) { mx += (bar.a.x + bar.b.x) / 2; my += (bar.a.y + bar.b.y) / 2; }
+    if (!bars.empty ()) { mx /= bars.size (); my /= bars.size (); }
+    for (const auto& bar : bars) {
+        const double len = Dist (bar.a, bar.b), d = bar.diamMm / 1000.0, lap = Lap * d, part = Stock - 0.5;
+        if (len <= Stock) continue;
+        const double ux = (bar.b.x - bar.a.x) / len, uy = (bar.b.y - bar.a.y) / len, uz = (bar.b.z - bar.a.z) / len, h = std::hypot (ux, uy);
+        double nx = h > 1e-6 ? -uy / h : 1, ny = h > 1e-6 ? ux / h : 0;
+        if (nx * (mx - bar.a.x) + ny * (my - bar.a.y) < 0) { nx = -nx; ny = -ny; } // para dentro da peca
+        auto at = [&] (double t) { return rebar::P3 { bar.a.x + ux * t + nx * d, bar.a.y + uy * t + ny * d, bar.a.z + uz * t }; };
+        for (double s = 0; len - s > part; s += part - lap) out.push_back ({ at (s + part - lap), at (s + part), bar.diamMm });
+    }
     for (const Peca& p : Juntar (out)) {
         if (!p.closed) continue;
         const rebar::P3 c = p.pts[0], a = p.pts[1], b = p.pts[p.pts.size () - 2];

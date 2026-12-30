@@ -1,13 +1,14 @@
 #pragma once
 #include "Rebar.hpp"
 namespace rebar {
-struct Beam { double cover = 30, spac = 150, endSpac = 100, support = 250; int bot = 12, nBot = 3, top = 10, nTop = 2, st = 8; }; // mm
+struct Beam { double cover = 30, spac = 150, endSpac = 100, support = 250; int bot = 12, nBot = 3, top = 10, nTop = 2, st = 8; double extIni = 95, extFim = 95; }; // mm; ext = sobra para alem de cada ponta
 // viga local: eixo em x de 0 a len, face superior em zTop; medidas em metros
 inline bool BeamBars (double len, double w, double h, double zTop, const Beam& v, std::vector<Bar>& out, std::string& err)
 {
     const double c = v.cover / 1000, dt = v.st / 1000.0, sup = v.support / 1000;
     if (len < sup + 0.3) { err = "viga demasiado curta"; return false; }
-    const double x0 = -(sup / 2 - c), x1 = len + sup / 2 - c; // ate a face oposta do apoio
+    auto ext = [] (double mm) { return std::min (std::max (mm, -100.0), 1500.0) / 1000; };
+    const double x0 = -ext (v.extIni), x1 = len + ext (v.extFim);
     auto row = [&] (int diam, int n, bool top) {
         const double d = diam / 1000.0, iy = w / 2 - c - dt - d / 2;
         const double z = top ? zTop - c - dt - d / 2 : zTop - h + c + dt + d / 2;

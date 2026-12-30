@@ -1,15 +1,16 @@
 #pragma once
 #include "Rebar.hpp"
 namespace rebar {
-struct Column { double cover = 30, spac = 150, lapSpac = 100, lap = 50; int diam = 12, stDiam = 8, na = 2, nb = 2; }; // mm; lap em diametros
+struct Column { double cover = 30, spac = 150, lapSpac = 100, arranque = 600; int diam = 12, stDiam = 8, na = 2, nb = 2; }; // mm; arranque = sobra dos varoes acima do pilar
 // pilar rectangular centrado na origem; a, b, base e h em metros
 inline bool ColumnBars (double a, double b, double base, double h, const Column& c, std::vector<Bar>& out, std::string& err)
 {
-    const double cv = c.cover / 1000, d = c.diam / 1000.0, dt = c.stDiam / 1000.0, lap = c.lap * d;
+    const double cv = c.cover / 1000, d = c.diam / 1000.0, dt = c.stDiam / 1000.0, sobra = std::min (std::max (c.arranque, 0.0), 5000.0) / 1000;
     const double ix = a / 2 - cv - dt - d / 2, iy = b / 2 - cv - dt - d / 2;
     if (ix < d || iy < d) { err = "seccao demasiado pequena para estes diametros"; return false; }
-    if (h < lap + 0.2) { err = "pilar mais baixo do que a emenda"; return false; }
-    const double top = base + h + lap; // os varoes sobem para emendar no piso seguinte
+    if (h < 0.2) { err = "pilar demasiado baixo"; return false; }
+    const double lap = std::min (50 * d, h - 0.05); // zona apertada na base
+    const double top = base + h + sobra;
     for (int i = 0; i < c.na; ++i)
         for (int j = 0; j < c.nb; ++j) {
             if (i > 0 && i < c.na - 1 && j > 0 && j < c.nb - 1) continue;

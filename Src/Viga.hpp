@@ -14,6 +14,8 @@ public:
         AttachToAllItems (*this);
         const double v[] = { c.cover, double (c.bot), double (c.nBot), double (c.top), double (c.nTop), double (c.st), c.spac, c.endSpac, c.support };
         for (short i = 0; i < 9; ++i) { DG::RealEdit e (GetReference (), 4 + 2 * i); e.SetValue (v[i]); }
+        DG::RealEdit (GetReference (), 23).SetValue (c.extIni);
+        DG::RealEdit (GetReference (), 25).SetValue (c.extFim);
     }
     ~BeamDialog () { DetachFromAllItems (*this); }
 private:
@@ -27,6 +29,8 @@ private:
             if (!quiet) Msg (U ("Valores invalidos. Verifique diametros, numero de varoes, recobrimento e espacamentos.")); return false;
         }
         c = { v[0], v[6], v[7], v[8], int (v[1] + 0.5), int (v[2] + 0.5), int (v[3] + 0.5), int (v[4] + 0.5), int (v[5] + 0.5) };
+        c.extIni = DG::RealEdit (GetReference (), 23).GetValue ();
+        c.extFim = DG::RealEdit (GetReference (), 25).GetValue ();
         return true;
     }
     virtual void ButtonClicked (const DG::ButtonClickEvent& ev) override
