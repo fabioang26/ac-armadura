@@ -6,11 +6,11 @@
 }
 
 'STR#' ID_ADDON_MENU "Strings for the Menu" {
-/* [  1] */ "Armaduras"
-/* [  2] */ "Ferro"
+/* [  1] */ "KAZA26"
+/* [  2] */ "KAZA26"
 /* [  3] */ "Lajes e paredes... ^E3 ^ES ^EE ^EI ^ED ^ET ^10002"
 /* [  4] */ "Sapatas... ^E3 ^ES ^EE ^EI ^ED ^ET ^10003"
-/* [  5] */ "Paleta de ferro ^E3 ^ES ^EE ^EI ^ED ^ET ^10001"
+/* [  5] */ "Barra KAZA26 ^E3 ^ES ^EE ^EI ^ED ^ET ^10001"
 /* [  6] */ "Pilares... ^E3 ^ES ^EE ^EI ^ED ^ET ^10003"
 /* [  7] */ "Vigas... ^E3 ^ES ^EE ^EI ^ED ^ET ^10002"
 /* [  8] */ "Biblioteca... ^E3 ^ES ^EE ^EI ^ED ^ET ^10001"
@@ -142,20 +142,12 @@
 }
 
 
-'GDLG' ID_PALETTE_DLG Palette | topCaption | close 0 0 200 232 "Ferro" {
-/* [  1] */ Button 10 10 180 36 LargePlain "Lajes e paredes"
-/* [  2] */ Button 10 54 180 36 LargePlain "Sapatas"
-/* [  3] */ Button 10 98 180 36 LargePlain "Pilares"
-/* [  4] */ Button 10 142 180 36 LargePlain "Vigas"
-/* [  5] */ Button 10 186 180 36 LargePlain "Biblioteca"
+'GDLG' ID_PALETTE_DLG Palette | topCaption | close 0 0 1090 124 "KAZA26" {
+/* [  1] */ UserItem 0 0 1090 124
 }
 
 'DLGH' ID_PALETTE_DLG DLG_Paleta {
-1	""	Button_Laje
-2	""	Button_Sapata
-3	""	Button_Pilar
-4	""	Button_Viga
-5	""	Button_Biblioteca
+1	""	UserItem_Barra
 }
 
 
