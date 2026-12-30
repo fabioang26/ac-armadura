@@ -209,6 +209,29 @@
 }
 
 
+'GDLG' ID_LINK_DLG Modal 40 40 360 160 "Ligar armaduras" {
+/* [  1] */ Button 230 120 110 23 LargePlain "Ligar"
+/* [  2] */ Button 110 120 110 23 LargePlain "Cancelar"
+/* [  3] */ LeftText 15 15 230 23 LargePlain vCenter "Amarracao (x diametro)"
+/* [  4] */ RealEdit 250 15 90 23 LargePlain "" ""
+/* [  5] */ LeftText 15 45 230 23 LargePlain vCenter "Dobra no apoio (x diametro)"
+/* [  6] */ RealEdit 250 45 90 23 LargePlain "" ""
+/* [  7] */ LeftText 15 75 230 23 LargePlain vCenter "Diametro (mm, 0 = o da viga)"
+/* [  8] */ RealEdit 250 75 90 23 LargePlain "" ""
+}
+
+'DLGH' ID_LINK_DLG DLG_Ligacao {
+1	""	Item_1
+2	""	Item_2
+3	""	Item_3
+4	""	Item_4
+5	""	Item_5
+6	""	Item_6
+7	""	Item_7
+8	""	Item_8
+}
+
+
 'GDLG' ID_PALETTE_DLG Palette | topCaption | close 0 0 1200 124 "KAZA26" {
 /* [  1] */ UserItem 0 0 1200 124
 }
