@@ -35,6 +35,26 @@ static void RunLibrary (int preset = 0) // preset: 1 sapata, 2 pilar, 3 viga
     LibraryDialog dialog;
     if (preset > 0) dialog.choice = preset;
     else if (!dialog.Invoke ()) return;
+    // o bloco e so a base: a janela de parametros abre com os valores dele e tudo pode ser alterado
+    rebar::Footing sapata; rebar::Column pilar; rebar::Beam viga;
+    double a = 0.25, b = 0.25, altura = 3.0, lx = 1.2, ly = 1.2, prof = 0.4;
+    if (dialog.choice == 1) {
+        FootingDialog d;
+        if (!d.Invoke ()) return;
+        sapata = d.f; lx = d.lenX / 1000; ly = d.lenY / 1000; prof = d.depth / 1000;
+    } else if (dialog.choice == 2) {
+        ColumnDialog d;
+        d.pa = a; d.pb = b; d.ph = altura; d.Dimensoes (true);
+        if (!d.Invoke ()) return;
+        pilar = d.c; a = d.pa; b = d.pb; altura = d.ph;
+    } else {
+        BeamDialog d;
+        d.w = 0.25; d.h = 0.4;
+        if (dialog.choice == 4) { d.c.bot = 10; d.c.nBot = 2; d.c.top = 10; d.c.nTop = 2; d.c.st = 6; d.c.spac = 150; d.c.endSpac = 150; d.c.support = 200; d.w = 0.2; d.h = 0.2; d.Preencher (); }
+        d.Dimensoes (true);
+        if (!d.Invoke ()) return;
+        viga = d.c; a = d.w; altura = d.h;
+    }
     API_Element defaults {};
     defaults.header.type = API_MorphID;
     if (ACAPI_Element_GetDefaults (&defaults, nullptr) != NoError) return;
@@ -47,14 +67,12 @@ static void RunLibrary (int preset = 0) // preset: 1 sapata, 2 pilar, 3 viga
     bool ok = false;
     const double z = dialog.cota;
     double x = p.x, y = p.y, ang = 0;
-    if (dialog.choice == 1) ok = rebar::FootingBars (-0.6, 0.6, -0.6, 0.6, z, 0.4, rebar::Footing (), bars, why);
-    else if (dialog.choice == 2) ok = rebar::ColumnBars (0.25, 0.25, z, 3.0, rebar::Column (), bars, why);
+    if (dialog.choice == 1) ok = rebar::FootingBars (-lx / 2, lx / 2, -ly / 2, ly / 2, z, prof, sapata, bars, why);
+    else if (dialog.choice == 2) ok = rebar::ColumnBars (a, b, z, altura, pilar, bars, why);
     else {
-        rebar::Beam beam;
-        double h = 0.4, top = z != 0 ? z : 3.0;
-        if (dialog.choice == 4) { beam.bot = 10; beam.nBot = 2; beam.top = 10; beam.nTop = 2; beam.st = 6; beam.spac = 150; beam.endSpac = 150; beam.support = 200; h = 0.2; top = z != 0 ? z : 2.3; }
+        const double top = z != 0 ? z : (dialog.choice == 4 ? 2.3 : 3.0);
         ang = std::atan2 (q.y - p.y, q.x - p.x);
-        ok = rebar::BeamBars (std::hypot (q.x - p.x, q.y - p.y), dialog.choice == 4 ? 0.2 : 0.25, h, top, beam, bars, why);
+        ok = rebar::BeamBars (std::hypot (q.x - p.x, q.y - p.y), a, altura, top, viga, bars, why);
     }
     if (!ok) { Msg (U (why)); return; }
     const double cs = std::cos (ang), sn = std::sin (ang);

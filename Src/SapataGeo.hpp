@@ -1,7 +1,7 @@
 #pragma once
 #include "Rebar.hpp"
 namespace rebar {
-struct Footing { double cover = 50, spac = 150, colA = 250, colB = 250, starterH = 600, stSpac = 150; int diam = 12, stDiam = 8, starter = 12; }; // mm
+struct Footing { double cover = 50, spac = 150, colA = 250, colB = 250, starterH = 600, stSpac = 150; int diam = 12, stDiam = 8, starter = 12; bool gaiola = false; }; // mm
 // sapata rectangular alinhada com os eixos; zTop e h em metros
 inline bool FootingBars (double x0, double x1, double y0, double y1, double zTop, double h, const Footing& f, std::vector<Bar>& out, std::string& err)
 {
@@ -21,6 +21,21 @@ inline bool FootingBars (double x0, double x1, double y0, double y1, double zTop
         out.push_back ({ { x, l, z2 }, { x, r, z2 }, f.diam });
         out.push_back ({ { x, l, z2 }, { x, l, up }, f.diam });
         out.push_back ({ { x, r, z2 }, { x, r, up }, f.diam });
+    }
+    if (f.gaiola) { // malha superior e cintas laterais fecham a gaiola
+        const double z3 = up - d;
+        if (z3 - z2 < 0.05) { err = "sapata demasiado baixa para gaiola"; return false; }
+        const double l = x0 + c + d / 2, r = x1 - c - d / 2, t = y0 + c + d / 2, u = y1 - c - d / 2;
+        for (double y : Positions (t, u, s)) out.push_back ({ { l, y, up }, { r, y, up }, f.diam });
+        for (double x : Positions (l + d, r - d, s)) out.push_back ({ { x, t, z3 }, { x, u, z3 }, f.diam });
+        const std::vector<double> niveis = Positions (z2, z3, 0.2);
+        for (size_t k = 1; k + 1 < niveis.size (); ++k) {
+            const double z = niveis[k];
+            out.push_back ({ { l, t, z }, { r, t, z }, f.stDiam });
+            out.push_back ({ { r, t, z }, { r, u, z }, f.stDiam });
+            out.push_back ({ { r, u, z }, { l, u, z }, f.stDiam });
+            out.push_back ({ { l, u, z }, { l, t, z }, f.stDiam });
+        }
     }
     const double cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
     const double ix = a / 2 - colC - dt - ds / 2, iy = b / 2 - colC - dt - ds / 2;

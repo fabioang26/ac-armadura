@@ -18,6 +18,20 @@ public:
         DG::RealEdit (GetReference (), 23).SetValue (c.extIni);
         DG::RealEdit (GetReference (), 25).SetValue (c.extFim);
     }
+    void Preencher () // escreve os valores actuais de c nos campos
+    {
+        const double v[] = { c.cover, double (c.bot), double (c.nBot), double (c.top), double (c.nTop), double (c.st), c.spac, c.endSpac, c.support };
+        for (short i = 0; i < 9; ++i) { DG::RealEdit e (GetReference (), 4 + 2 * i); e.SetValue (v[i]); }
+        DG::RealEdit (GetReference (), 23).SetValue (c.extIni);
+        DG::RealEdit (GetReference (), 25).SetValue (c.extFim);
+    }
+    void Dimensoes (bool editavel)
+    {
+        editaDim = editavel;
+        const double v[] = { w * 1000, h * 1000 };
+        for (short i = 0; i < 2; ++i) { DG::RealEdit e (GetReference (), 27 + 2 * i); e.SetValue (v[i]); if (!editavel) e.Disable (); }
+    }
+    bool editaDim = false;
     ~BeamDialog () { DetachFromAllItems (*this); }
 private:
     static bool Diam (double d) { for (int v : { 6, 8, 10, 12, 14, 16, 20, 25, 32 }) if (std::fabs (d - v) < 1e-6) return true; return false; }
@@ -32,6 +46,13 @@ private:
         c = { v[0], v[6], v[7], v[8], int (v[1] + 0.5), int (v[2] + 0.5), int (v[3] + 0.5), int (v[4] + 0.5), int (v[5] + 0.5) };
         c.extIni = DG::RealEdit (GetReference (), 23).GetValue ();
         c.extFim = DG::RealEdit (GetReference (), 25).GetValue ();
+        if (editaDim) {
+            const double mw = DG::RealEdit (GetReference (), 27).GetValue (), mh = DG::RealEdit (GetReference (), 29).GetValue ();
+            if (mw < 100 || mw > 1000 || mh < 150 || mh > 2000) {
+                if (!quiet) Msg (U ("Medidas invalidas. Largura de 100 a 1000 mm, altura de 150 a 2000 mm.")); return false;
+            }
+            w = mw / 1000; h = mh / 1000;
+        }
         return true;
     }
     virtual void ButtonClicked (const DG::ButtonClickEvent& ev) override
@@ -92,6 +113,7 @@ static void RunBeams ()
     if (beams.empty ()) { Msg (U ("Seleccione uma ou mais vigas rectas.\n" + problems)); return; }
     BeamDialog dialog;
     dialog.len = beams[0].len; dialog.w = beams[0].w; dialog.h = beams[0].h;
+    dialog.Dimensoes (false);
     if (!dialog.Invoke ()) return;
     ultimaViga = dialog.c;
     std::vector<rebar::Bar> all;

@@ -16,6 +16,13 @@ public:
         const double v[] = { c.cover, double (c.diam), double (c.na), double (c.nb), double (c.stDiam), c.spac, c.lapSpac, c.arranque };
         for (short i = 0; i < 8; ++i) { DG::RealEdit e (GetReference (), 4 + 2 * i); e.SetValue (v[i]); }
     }
+    void Dimensoes (bool editavel) // blocos: editaveis; pilares do projecto: so leitura
+    {
+        editaDim = editavel;
+        const double v[] = { pa * 1000, pb * 1000, ph * 1000 };
+        for (short i = 0; i < 3; ++i) { DG::RealEdit e (GetReference (), 21 + 2 * i); e.SetValue (v[i]); if (!editavel) e.Disable (); }
+    }
+    bool editaDim = false;
     ~ColumnDialog () { DetachFromAllItems (*this); }
 private:
     static bool Diam (double d) { for (int v : { 6, 8, 10, 12, 14, 16, 20, 25, 32 }) if (std::fabs (d - v) < 1e-6) return true; return false; }
@@ -28,6 +35,14 @@ private:
             if (!quiet) Msg (U ("Valores invalidos. Verifique diametros, numero de varoes, recobrimento e espacamentos.")); return false;
         }
         c = { v[0], v[5], v[6], v[7], int (v[1] + 0.5), int (v[4] + 0.5), int (v[2] + 0.5), int (v[3] + 0.5) };
+        if (editaDim) {
+            double m[3];
+            for (short i = 0; i < 3; ++i) m[i] = DG::RealEdit (GetReference (), 21 + 2 * i).GetValue ();
+            if (m[0] < 100 || m[0] > 2000 || m[1] < 100 || m[1] > 2000 || m[2] < 300 || m[2] > 12000) {
+                if (!quiet) Msg (U ("Medidas invalidas. Seccao de 100 a 2000 mm, altura de 300 a 12000 mm.")); return false;
+            }
+            pa = m[0] / 1000; pb = m[1] / 1000; ph = m[2] / 1000;
+        }
         return true;
     }
     virtual void ButtonClicked (const DG::ButtonClickEvent& ev) override
@@ -53,6 +68,7 @@ static void RunColumns ()
     if (cols.empty ()) { Msg (U ("Seleccione um ou mais pilares rectangulares.\n" + problems)); return; }
     ColumnDialog dialog;
     dialog.pa = cols[0].a; dialog.pb = cols[0].b; dialog.ph = cols[0].h;
+    dialog.Dimensoes (false);
     if (!dialog.Invoke ()) return;
     ultimoPilar = dialog.c;
     std::vector<rebar::Bar> all;

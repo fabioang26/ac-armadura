@@ -34,6 +34,7 @@ public:
         ok (GetReference (), 1), cancel (GetReference (), 2), view (GetReference (), 27)
     {
         AttachToAllItems (*this);
+        if (f.gaiola) DG::CheckBox (GetReference (), 28).Check ();
         const double v[] = { f.cover, double (f.diam), f.spac, f.colA, f.colB, double (f.starter), f.starterH, double (f.stDiam), f.stSpac, lenX, lenY, depth };
         for (short i = 0; i < 12; ++i) { DG::RealEdit e (GetReference (), 4 + 2 * i); e.SetValue (v[i]); }
     }
@@ -50,6 +51,7 @@ private:
             if (!quiet) Msg (U ("Valores invalidos. Verifique diametros, recobrimento, espacamentos e medidas.")); return false;
         }
         f = { v[0], v[2], v[3], v[4], v[6], v[8], int (v[1] + 0.5), int (v[7] + 0.5), int (v[5] + 0.5) };
+        f.gaiola = DG::CheckBox (GetReference (), 28).IsChecked ();
         lenX = v[9]; lenY = v[10]; depth = v[11];
         return true;
     }
@@ -68,6 +70,7 @@ private:
         DrawBars (ev, view, bars);
     }
     virtual void RealEditChanged (const DG::RealEditChangeEvent&) override { view.Redraw (); }
+    virtual void CheckItemChanged (const DG::CheckItemChangeEvent&) override { view.Redraw (); }
 
 };
 static void RunFooting ()
