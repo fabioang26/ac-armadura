@@ -7,6 +7,8 @@ static void RunCommand ();
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <memory>
+#include <vector>
 class IronPalette : public DG::Palette, public DG::UserItemObserver, public DG::PanelObserver
 {
 public:
@@ -14,8 +16,11 @@ public:
         barra (GetReference (), 1),
         imagem (reinterpret_cast<const char*> (barraPng), static_cast<UInt32> (sizeof (barraPng)), NewDisplay::NativeImage::PNG)
     {
-        SetClientSize (1090, 124); // o Archicad pode ter guardado o tamanho da barra antiga
+        SetClientSize (1200, 124); // o Archicad pode ter guardado o tamanho da barra antiga
         Attach (*this); barra.Attach (*this);
+        barra.EnableMouseMoveEvent (); // sem isto o Archicad nao avisa quando o rato passa
+        for (const Cartao& k : cartoes)
+            destaque.emplace_back (k.dados == nullptr ? nullptr : new NewDisplay::NativeImage (reinterpret_cast<const char*> (k.dados), static_cast<UInt32> (k.tamanho), NewDisplay::NativeImage::PNG));
         EnableIdleEvent ();
         Entrada ();
         BeginEventProcessing ();
@@ -65,15 +70,19 @@ private:
             const ZonaBarra& z = zonasBarra[i];
             const float b = brilho[i], c = clique[i];
             if (b <= 0.0f && c <= 0.0f) continue;
+            if (destaque[i] != nullptr) { // cartao dourado: aparece e sobe; no clique desce
+                ctx.DrawImage (*destaque[i], 0.5f, 0.5f, 0.0f, static_cast<float> (z.x0), z.y0 + 3.0f - 5.0f * b + 3.0f * c, true, b);
+                if (c > 0.0f) ctx.FillRect (z.x0 + 3.0f, static_cast<float> (z.y0), z.x1 - 3.0f, static_cast<float> (z.y1), 240, 190, 128, static_cast<unsigned char> (c * 60));
+            }
             const bool activo = z.accao > 0;
             const float x0 = z.x0 + 2.0f, x1 = z.x1 - 2.0f, meio = (x0 + x1) / 2;
-            ctx.FillRect (x0, z.y0, x1, z.y1, 255, 255, 255, static_cast<unsigned char> (b * (activo ? 24 : 8) + c * 40));
+            if (!activo) ctx.FillRect (x0, z.y0, x1, z.y1, 255, 255, 255, static_cast<unsigned char> (b * 8));
             if (activo) { // linha dourada que cresce a partir do centro
                 const float m = (x1 - x0) / 2 * b;
                 ctx.FillRect (meio - m, z.y1 - 2.0f, meio + m, static_cast<float> (z.y1), 201, 160, 110, static_cast<unsigned char> (255 * b));
             }
         }
-        if (entrada > 0.0f) ctx.FillRect (0.0f, 0.0f, 1090.0f, 124.0f, 30, 30, 32, static_cast<unsigned char> (255 * entrada));
+        if (entrada > 0.0f) ctx.FillRect (0.0f, 0.0f, 1200.0f, 124.0f, 30, 30, 32, static_cast<unsigned char> (255 * entrada));
     }
     virtual void UserItemMouseDown (const DG::UserItemMouseDownEvent& ev, bool* /*processed*/) override
     {
@@ -101,6 +110,7 @@ private:
     }
     DG::UserItem barra;
     NewDisplay::NativeImage imagem;
+    std::vector<std::unique_ptr<NewDisplay::NativeImage>> destaque;
 };
 static GS::Ref<IronPalette> ironPalette;
 static void ShowPalette ()
