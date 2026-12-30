@@ -1,11 +1,12 @@
 #pragma once
 // incluido em AddOnMain.cpp depois de Sapata.hpp
 #include "PilarGeo.hpp"
+static rebar::Column ultimoPilar; // ultimos valores usados nesta sessao
 class ColumnDialog : public DG::ModalDialog, public DG::ButtonItemObserver, public DG::CompoundItemObserver,
     public DG::RealEditObserver, public DG::CheckItemObserver, public DG::UserItemObserver
 {
 public:
-    rebar::Column c;
+    rebar::Column c = ultimoPilar;
     double pa = 0.25, pb = 0.25, ph = 3.0; // pilar mostrado no desenho
     DG::SetAndRestoreEditUpdateDelay delay { 300 };
     ColumnDialog () : DG::ModalDialog (ACAPI_GetOwnResModule (), ID_COLUMN_DLG, ACAPI_GetOwnResModule ()),
@@ -53,6 +54,7 @@ static void RunColumns ()
     ColumnDialog dialog;
     dialog.pa = cols[0].a; dialog.pb = cols[0].b; dialog.ph = cols[0].h;
     if (!dialog.Invoke ()) return;
+    ultimoPilar = dialog.c;
     std::vector<rebar::Bar> all;
     const GSErrCode err = ACAPI_CallUndoableCommand (U ("Armar pilares"), [&] () -> GSErrCode {
         for (const Col& col : cols) {

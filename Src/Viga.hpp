@@ -1,11 +1,12 @@
 #pragma once
 // incluido em AddOnMain.cpp depois de Pilar.hpp
 #include "VigaGeo.hpp"
+static rebar::Beam ultimaViga; // ultimos valores usados nesta sessao
 class BeamDialog : public DG::ModalDialog, public DG::ButtonItemObserver, public DG::CompoundItemObserver,
     public DG::RealEditObserver, public DG::CheckItemObserver, public DG::UserItemObserver
 {
 public:
-    rebar::Beam c;
+    rebar::Beam c = ultimaViga;
     double len = 4, w = 0.25, h = 0.4; // viga mostrada no desenho
     DG::SetAndRestoreEditUpdateDelay delay { 300 };
     BeamDialog () : DG::ModalDialog (ACAPI_GetOwnResModule (), ID_BEAM_DLG, ACAPI_GetOwnResModule ()),
@@ -92,6 +93,7 @@ static void RunBeams ()
     BeamDialog dialog;
     dialog.len = beams[0].len; dialog.w = beams[0].w; dialog.h = beams[0].h;
     if (!dialog.Invoke ()) return;
+    ultimaViga = dialog.c;
     std::vector<rebar::Bar> all;
     const GSErrCode err = ACAPI_CallUndoableCommand (U ("Armar vigas"), [&] () -> GSErrCode {
         for (const Viga& v : beams) {

@@ -14,6 +14,7 @@ public:
         barra (GetReference (), 1),
         imagem (reinterpret_cast<const char*> (barraPng), static_cast<UInt32> (sizeof (barraPng)), NewDisplay::NativeImage::PNG)
     {
+        SetClientSize (1090, 124); // o Archicad pode ter guardado o tamanho da barra antiga
         Attach (*this); barra.Attach (*this);
         EnableIdleEvent ();
         Entrada ();

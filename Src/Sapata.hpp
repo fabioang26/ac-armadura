@@ -21,11 +21,12 @@ static std::vector<Col> ReadColumns (std::string& problems)
     }
     return cols;
 }
+static rebar::Footing ultimaSapata; // ultimos valores usados nesta sessao
 class FootingDialog : public DG::ModalDialog, public DG::ButtonItemObserver, public DG::CompoundItemObserver,
     public DG::RealEditObserver, public DG::CheckItemObserver, public DG::UserItemObserver
 {
 public:
-    rebar::Footing f;
+    rebar::Footing f = ultimaSapata;
     double pa = 0, pb = 0; // pilar seleccionado (mm), 0 = usar os campos
     DG::SetAndRestoreEditUpdateDelay delay { 300 };
     double lenX = 1200, lenY = 1200, depth = 400; // mm, so para sapatas a partir de pilares
@@ -81,6 +82,7 @@ static void RunFooting ()
     FootingDialog dialog;
     if (!cols.empty ()) { dialog.pa = cols[0].a * 1000; dialog.pb = cols[0].b * 1000; }
     if (!dialog.Invoke ()) return;
+    ultimaSapata = dialog.f;
     std::vector<rebar::Bar> all;
     const GSErrCode err = ACAPI_CallUndoableCommand (U ("Inserir sapatas"), [&] () -> GSErrCode {
         for (const Col& col : cols) {
