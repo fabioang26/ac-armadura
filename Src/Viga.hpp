@@ -90,6 +90,7 @@ static bool BeamTop (const API_Element& el, double& top)
 struct Viga { short floorInd; double x, y, ang, len, w, h, top; };
 static void RunBeams ()
 {
+    if (EditarSeleccionada ()) return;
     std::string problems;
     std::vector<Viga> beams;
     API_SelectionInfo info {}; GS::Array<API_Neig> neigs;
@@ -128,6 +129,8 @@ static void RunBeams ()
                     const double x = p->x, y = p->y;
                     p->x = v.x + x * cs - y * sn; p->y = v.y + x * sn + y * cs;
                 }
+            Guardar (2, v.x, v.y, v.ang, { v.len, v.w, v.h, v.top });
+            pendente.viga = dialog.c;
             const GSErrCode e = CreateMorph (v.floorInd, bars);
             if (e != NoError) return e;
             all.insert (all.end (), bars.begin (), bars.end ());

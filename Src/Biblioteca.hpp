@@ -81,6 +81,9 @@ static void RunLibrary (int preset = 0) // preset: 1 sapata, 2 pilar, 3 viga
             const double u = v->x, w = v->y;
             v->x = x + u * cs - w * sn; v->y = y + u * sn + w * cs;
         }
+    if (dialog.choice == 1) { Guardar (3, x, y, ang, { -lx / 2, lx / 2, -ly / 2, ly / 2, z, prof }); pendente.sapata = sapata; }
+    else if (dialog.choice == 2) { Guardar (1, x, y, ang, { a, b, z, altura }); pendente.pilar = pilar; }
+    else { Guardar (2, x, y, ang, { std::hypot (q.x - p.x, q.y - p.y), a, altura, z != 0 ? z : (dialog.choice == 4 ? 2.3 : 3.0) }); pendente.viga = viga; }
     const GSErrCode err = ACAPI_CallUndoableCommand (U ("Inserir elemento-tipo"), [&] () -> GSErrCode { return CreateMorph (defaults.header.floorInd, bars); });
     if (err != NoError) { Msg (U ("Erro do Archicad. Codigo: " + std::to_string (err))); return; }
     Report (bars, "");

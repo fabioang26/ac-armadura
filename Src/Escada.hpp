@@ -116,6 +116,7 @@ static int LerEscada (LancoLido& out, std::string& why)
 }
 static void RunStairs ()
 {
+    if (EditarSeleccionada ()) return;
     LancoLido lanco {}; std::string problema;
     const int lida = LerEscada (lanco, problema);
     if (lida < 0) { Msg (U (problema)); return; }
@@ -149,7 +150,13 @@ static void RunStairs ()
             const double u = v->x, w = v->y;
             v->x = px + u * cs - w * sn; v->y = py + u * sn + w * cs;
         }
-    const GSErrCode err = ACAPI_CallUndoableCommand (U ("Armar escada"), [&] () -> GSErrCode { return CreateMorph (floorInd, bars); });
+    const GSErrCode err = ACAPI_CallUndoableCommand (U ("Armar escada"), [&] () -> GSErrCode {
+        const rebar::Stair& s = dialog.s;
+        Guardar (4, px, py, ang, { s.width, s.steps, s.going, s.rise, s.thick, s.cover, s.diam, s.spac, s.distDiam, s.distSpac, s.topDiam, s.anchor, s.level });
+        pendente.nDeg = int (std::min<size_t> (s.degraus.size (), 80));
+        std::copy (s.degraus.begin (), s.degraus.begin () + pendente.nDeg, pendente.deg);
+        return CreateMorph (floorInd, bars);
+    });
     if (err != NoError) { Msg (U ("Erro do Archicad. Codigo: " + std::to_string (err))); return; }
     Report (bars, std::string (lida == 1 && lanco.degraus.size () < 2 ? "Atencao: nao foi possivel ler os degraus e patamares; armadura feita como lanco seguido.\n" : "") + "Nota: armadura da escada a confirmar pelo projecto de estruturas.\n");
 }

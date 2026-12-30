@@ -38,6 +38,12 @@ public:
         const double v[] = { f.cover, double (f.diam), f.spac, f.colA, f.colB, double (f.starter), f.starterH, double (f.stDiam), f.stSpac, lenX, lenY, depth };
         for (short i = 0; i < 12; ++i) { DG::RealEdit e (GetReference (), 4 + 2 * i); e.SetValue (v[i]); }
     }
+    void Medidas (double x, double y, double prof) // mm, ao editar uma sapata existente
+    {
+        const double v[] = { x, y, prof };
+        for (short i = 0; i < 3; ++i) { DG::RealEdit e (GetReference (), 22 + 2 * i); e.SetValue (v[i]); }
+        lenX = x; lenY = y; depth = prof;
+    }
     ~FootingDialog () { DetachFromAllItems (*this); }
 private:
     static bool Diam (double d) { for (int v : { 6, 8, 10, 12, 14, 16, 20, 25, 32 }) if (std::fabs (d - v) < 1e-6) return true; return false; }
@@ -75,6 +81,7 @@ private:
 };
 static void RunFooting ()
 {
+    if (EditarSeleccionada ()) return;
     std::string problems;
     const std::vector<Col> cols = ReadColumns (problems);
     std::string slabProblems;
@@ -101,6 +108,8 @@ static void RunFooting ()
                     const double x = p->x, y = p->y;
                     p->x = col.x + x * cs - y * sn; p->y = col.y + x * sn + y * cs;
                 }
+            Guardar (3, col.x, col.y, col.ang, { -hx, hx, -hy, hy, col.base, dialog.depth / 1000 });
+            pendente.sapata = f;
             const GSErrCode e = CreateMorph (col.floorInd, bars);
             if (e != NoError) return e;
             all.insert (all.end (), bars.begin (), bars.end ());
@@ -116,6 +125,8 @@ static void RunFooting ()
             std::vector<rebar::Bar> bars; std::string why;
             if (!rebar::FootingBars (x0, x1, y0, y1, h.zTop, h.thickness, dialog.f, bars, why)) { problems += "- Ignorado: " + why + "\n"; continue; }
             if (bars.size () > 4000) { problems += "- Ignorado: mais de 4000 varoes\n"; continue; }
+            Guardar (3, 0, 0, 0, { x0, x1, y0, y1, h.zTop, h.thickness });
+            pendente.sapata = dialog.f;
             const GSErrCode e = CreateMorph (h.floorInd, bars);
             if (e != NoError) return e;
             all.insert (all.end (), bars.begin (), bars.end ());

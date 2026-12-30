@@ -247,6 +247,45 @@ private:
 
 };
 
+#include "Dados.hpp"
+static API_Guid ultimoCriado {};
+static API_OverriddenAttribute superficieAco;
+// superficie metalica propria; criada uma vez em cada projecto
+static API_OverriddenAttribute Aco ()
+{
+    API_Attribute attr {};
+    attr.header.typeID = API_MaterialID;
+    CHCopyC ("KAZA26 Aco", attr.header.name);
+    API_OverriddenAttribute r;
+    r = ACAPI_CreateAttributeIndex (1);
+    if (ACAPI_Attribute_Search (&attr.header) == NoError) { r = attr.header.index; return r; }
+    attr.material.mtype = APIMater_MetalID;
+    attr.material.ambientPc = 55; attr.material.diffusePc = 60; attr.material.specularPc = 90; attr.material.shine = 5000;
+    attr.material.surfaceRGB = { 0.42, 0.45, 0.50 };
+    attr.material.specularRGB = { 0.95, 0.96, 1.0 };
+    if (ACAPI_Attribute_Create (&attr, nullptr) == NoError) r = attr.header.index;
+    return r;
+}
+// guarda no Morph os parametros e a posicao em que foi criado
+static void GuardarDados (const API_Guid& guid)
+{
+    if (pendente.tipo == 0) return;
+    API_Element el {};
+    el.header.guid = guid;
+    if (ACAPI_Element_Get (&el) != NoError) return;
+    std::copy (el.morph.tranmat.tmx, el.morph.tranmat.tmx + 12, pendente.tmx0);
+    pendente.nivel0 = el.morph.level;
+    API_ElementUserData ud {};
+    ud.dataVersion = 1;
+    ud.platformSign = GS::Act_Platform_Sign;
+    ud.flags = APIUserDataFlag_FillWith | APIUserDataFlag_Pickup;
+    ud.dataHdl = BMAllocateHandle (static_cast<GSSize> (sizeof (Dados)), ALLOCATE_CLEAR, 0);
+    if (ud.dataHdl == nullptr) return;
+    std::memcpy (*ud.dataHdl, &pendente, sizeof (Dados));
+    API_Elem_Head head = el.header;
+    ACAPI_Element_SetUserData (&head, &ud);
+    BMKillHandle (&ud.dataHdl);
+}
 // Junta um varao (prisma de 8 lados) ao corpo do morph
 static void AddBar (void* body, const rebar::Bar& bar)
 {
@@ -273,8 +312,7 @@ static void AddBar (void* body, const rebar::Bar& bar)
         ACAPI_Body_AddEdge (body, top[i], top[(i + 1) % N], et[i]);
         ACAPI_Body_AddEdge (body, bot[i], top[i], ev[i]);
     }
-    API_OverriddenAttribute material;
-    material = ACAPI_CreateAttributeIndex (1);
+    const API_OverriddenAttribute material = superficieAco;
     UInt32 polygon = 0;
     for (int i = 0; i < N; ++i)
         ACAPI_Body_AddPolygon (body, { eb[i], ev[(i + 1) % N], -et[i], -ev[i] }, 0, material, polygon);
@@ -324,6 +362,7 @@ static GSErrCode CreateMorph (short floorInd, const std::vector<rebar::Bar>& bar
     void* body = nullptr;
     err = ACAPI_Body_Create (nullptr, nullptr, &body);
     if (err != NoError) return err;
+    superficieAco = Aco ();
     for (const rebar::Bar& bar : pecas::Desenho (bars)) AddBar (body, bar);
 
     API_ElementMemo memo {};
@@ -331,7 +370,12 @@ static GSErrCode CreateMorph (short floorInd, const std::vector<rebar::Bar>& bar
     ACAPI_Body_Dispose (&body);
     if (err == NoError) err = ACAPI_Element_Create (&element, &memo);
     ACAPI_DisposeElemMemoHdls (&memo);
-    if (err == NoError) AjustarCota (element, floorInd, bars);
+    if (err == NoError) {
+        AjustarCota (element, floorInd, bars);
+        ultimoCriado = element.header.guid;
+        GuardarDados (ultimoCriado);
+    }
+    pendente.tipo = 0;
     return err;
 }
 
@@ -380,6 +424,7 @@ static void Report (const std::vector<rebar::Bar>& bars, std::string text)
 #include "Viga.hpp"
 #include "Biblioteca.hpp"
 #include "Escada.hpp"
+#include "Editar.hpp"
 
 static void RunCommand ()
 {

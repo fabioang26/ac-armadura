@@ -63,6 +63,7 @@ private:
 };
 static void RunColumns ()
 {
+    if (EditarSeleccionada ()) return;
     std::string problems;
     const std::vector<Col> cols = ReadColumns (problems);
     if (cols.empty ()) { Msg (U ("Seleccione um ou mais pilares rectangulares.\n" + problems)); return; }
@@ -83,6 +84,8 @@ static void RunColumns ()
                     const double x = p->x, y = p->y;
                     p->x = col.x + x * cs - y * sn; p->y = col.y + x * sn + y * cs;
                 }
+            Guardar (1, col.x, col.y, col.ang, { col.a, col.b, col.base, col.h });
+            pendente.pilar = dialog.c;
             const GSErrCode e = CreateMorph (col.floorInd, bars);
             if (e != NoError) return e;
             all.insert (all.end (), bars.begin (), bars.end ());
