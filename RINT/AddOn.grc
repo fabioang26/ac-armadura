@@ -176,7 +176,7 @@
 /* [14] */ RealEdit 230 165 95 23 LargePlain "" ""
 /* [15] */ LeftText 15 195 200 23 LargePlain vCenter "Espac. na emenda (mm)"
 /* [16] */ RealEdit 230 195 95 23 LargePlain "" ""
-/* [17] */ LeftText 15 225 200 23 LargePlain vCenter "Emenda (x diametro)"
+/* [17] */ LeftText 15 225 200 23 LargePlain vCenter "Arranque acima do pilar (mm)"
 /* [18] */ RealEdit 230 225 95 23 LargePlain "" ""
 /* [ 19] */ UserItem 345 15 340 240
 }
@@ -204,9 +204,9 @@
 }
 
 
-'GDLG' ID_BEAM_DLG Modal 40 40 700 340 "Viga" {
-/* [  1] */ Button 215 300 110 23 LargePlain "Inserir"
-/* [  2] */ Button 95 300 110 23 LargePlain "Fechar"
+'GDLG' ID_BEAM_DLG Modal 40 40 700 400 "Viga" {
+/* [  1] */ Button 215 360 110 23 LargePlain "Inserir"
+/* [  2] */ Button 95 360 110 23 LargePlain "Fechar"
 /* [3] */ LeftText 15 15 200 23 LargePlain vCenter "Recobrimento (mm)"
 /* [4] */ RealEdit 230 15 95 23 LargePlain "" ""
 /* [5] */ LeftText 15 45 200 23 LargePlain vCenter "Diam. inferior (mm)"
@@ -226,6 +226,10 @@
 /* [19] */ LeftText 15 255 200 23 LargePlain vCenter "Largura do apoio (mm)"
 /* [20] */ RealEdit 230 255 95 23 LargePlain "" ""
 /* [ 21] */ UserItem 345 15 340 270
+/* [22] */ LeftText 15 285 200 23 LargePlain vCenter "Sobra na ponta inicial (mm)"
+/* [23] */ RealEdit 230 285 95 23 LargePlain "" ""
+/* [24] */ LeftText 15 315 200 23 LargePlain vCenter "Sobra na ponta final (mm)"
+/* [25] */ RealEdit 230 315 95 23 LargePlain "" ""
 }
 
 'DLGH' ID_BEAM_DLG DLG_Viga {
@@ -250,6 +254,10 @@
 19	""	Item_19
 20	""	Item_20
 21	""	Item_21
+22	""	Item_22
+23	""	Item_23
+24	""	Item_24
+25	""	Item_25
 }
 
 
