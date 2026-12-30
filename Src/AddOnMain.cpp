@@ -391,6 +391,9 @@ static void RunCommand ()
 
 static GSErrCode MenuCommandHandler (const API_MenuParams* menuParams)
 {
+    // a barra aparece primeiro, seja qual for o comando do menu (o item 3 abre/fecha a barra)
+    if (menuParams->menuItemRef.menuResID == AddOnMenuID && menuParams->menuItemRef.itemIndex != 3)
+        ShowPalette ();
     if (menuParams->menuItemRef.menuResID == AddOnMenuID && menuParams->menuItemRef.itemIndex == 1)
         RunCommand ();
     else if (menuParams->menuItemRef.menuResID == AddOnMenuID && menuParams->menuItemRef.itemIndex == 2)
@@ -410,7 +413,7 @@ API_AddonType CheckEnvironment (API_EnvirParams* envir)
 {
     RSGetIndString (&envir->addOnInfo.name, ID_ADDON_INFO, 1, ACAPI_GetOwnResModule ());
     RSGetIndString (&envir->addOnInfo.description, ID_ADDON_INFO, 2, ACAPI_GetOwnResModule ());
-    return APIAddon_Normal;
+    return APIAddon_Preload; // carrega ao abrir o Archicad, para a barra aparecer sozinha
 }
 
 GSErrCode RegisterInterface (void)
@@ -427,6 +430,7 @@ GSErrCode Initialize (void)
     ACAPI_KeepInMemory (true);
     const GSErrCode palErr = RegisterPalette ();
     if (palErr != NoError) return palErr;
+    ACAPI_ProjectOperation_CatchProjectEvent (APINotify_New | APINotify_NewAndReset | APINotify_Open, ProjectoAberto);
 #ifdef ServerMainVers_2700
     return ACAPI_MenuItem_InstallMenuHandler (AddOnMenuID, MenuCommandHandler);
 #else
