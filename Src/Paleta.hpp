@@ -2,30 +2,51 @@
 // paleta flutuante; incluido em AddOnMain.cpp antes de MenuCommandHandler
 static const GS::Guid PaletteGuid ("{6E1B7C52-3A94-4F0D-9C1E-2B7A5D8F4A13}");
 static void RunCommand ();
-class IronPalette : public DG::Palette, public DG::ButtonItemObserver, public DG::PanelObserver
+#include "NativeImage.hpp"
+#include "RibbonImg.hpp"
+class IronPalette : public DG::Palette, public DG::UserItemObserver, public DG::PanelObserver
 {
 public:
     IronPalette () : DG::Palette (ACAPI_GetOwnResModule (), ID_PALETTE_DLG, ACAPI_GetOwnResModule (), PaletteGuid),
-        slab (GetReference (), 1), footing (GetReference (), 2), column (GetReference (), 3), beam (GetReference (), 4), library (GetReference (), 5)
+        barra (GetReference (), 1),
+        imagem (reinterpret_cast<const char*> (barraPng), static_cast<UInt32> (sizeof (barraPng)), NewDisplay::NativeImage::PNG)
     {
-        Attach (*this); slab.Attach (*this); footing.Attach (*this); column.Attach (*this); beam.Attach (*this); library.Attach (*this);
+        Attach (*this); barra.Attach (*this);
         BeginEventProcessing ();
     }
-    ~IronPalette () { slab.Detach (*this); footing.Detach (*this); column.Detach (*this); beam.Detach (*this); library.Detach (*this); Detach (*this); EndEventProcessing (); }
+    ~IronPalette () { barra.Detach (*this); Detach (*this); EndEventProcessing (); }
 private:
-    virtual void ButtonClicked (const DG::ButtonClickEvent& ev) override
+    virtual void UserItemUpdate (const DG::UserItemUpdateEvent& ev) override
     {
-        if (ev.GetSource () == &slab) RunCommand ();
-        else if (ev.GetSource () == &footing) RunFooting ();
-        else if (ev.GetSource () == &column) RunColumns ();
-        else if (ev.GetSource () == &beam) RunBeams ();
-        else if (ev.GetSource () == &library) RunLibrary ();
+        NewDisplay::UserItemUpdateNativeContext ctx (ev);
+        ctx.DrawImage (imagem, 0.5f, 0.5f, 0.0f, 0.0f, 0.0f, false);
+    }
+    virtual void UserItemMouseDown (const DG::UserItemMouseDownEvent& ev, bool* /*processed*/) override
+    {
+        const auto p = ev.GetMouseOffset ();
+        for (const ZonaBarra& z : zonasBarra) {
+            if (p.GetX () < z.x0 || p.GetX () >= z.x1 || p.GetY () < z.y0 || p.GetY () >= z.y1) continue;
+            switch (z.accao) {
+                case 1: RunLibrary (); break;
+                case 2: RunFooting (); break;
+                case 3: RunBeams (); break;
+                case 4: RunColumns (); break;
+                case 5: RunCommand (); break;
+                case 6: RunLibrary (1); break;
+                case 7: RunLibrary (2); break;
+                case 8: RunLibrary (3); break;
+                case 9: Msg (U ("KAZA26\nSeleccione os elementos no projecto e clique no icone de Armaduras.")); break;
+                default: Msg (U ("Esta funcao ainda nao esta disponivel.")); break;
+            }
+            return;
+        }
     }
     virtual void PanelCloseRequested (const DG::PanelCloseRequestEvent&, bool* accepted) override
     {
         Hide (); *accepted = true;
     }
-    DG::Button slab, footing, column, beam, library;
+    DG::UserItem barra;
+    NewDisplay::NativeImage imagem;
 };
 static GS::Ref<IronPalette> ironPalette;
 static void TogglePalette ()

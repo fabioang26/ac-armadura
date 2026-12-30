@@ -30,10 +30,11 @@ static bool PickPoint (const char* prompt, API_Coord3D& pos)
     pos = info.pos;
     return true;
 }
-static void RunLibrary ()
+static void RunLibrary (int preset = 0) // preset: 1 sapata, 2 pilar, 3 viga
 {
     LibraryDialog dialog;
-    if (!dialog.Invoke ()) return;
+    if (preset > 0) dialog.choice = preset;
+    else if (!dialog.Invoke ()) return;
     API_Element defaults {};
     defaults.header.type = API_MorphID;
     if (ACAPI_Element_GetDefaults (&defaults, nullptr) != NoError) return;
