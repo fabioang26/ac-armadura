@@ -142,8 +142,8 @@
 }
 
 
-'GDLG' ID_PALETTE_DLG Palette | topCaption | close 0 0 1090 124 "KAZA26" {
-/* [  1] */ UserItem 0 0 1090 124
+'GDLG' ID_PALETTE_DLG Palette | topCaption | close 0 0 1200 124 "KAZA26" {
+/* [  1] */ UserItem 0 0 1200 124
 }
 
 'DLGH' ID_PALETTE_DLG DLG_Paleta {
