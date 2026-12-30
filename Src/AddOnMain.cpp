@@ -284,6 +284,30 @@ static void AddBar (void* body, const rebar::Bar& bar)
     ACAPI_Body_AddPolygon (body, capB, 0, material, polygon);
 }
 
+// as cotas dos varoes sao relativas ao piso: confirma onde o Morph ficou e corrige a altura
+static void AjustarCota (const API_Element& criado, short floorInd, const std::vector<rebar::Bar>& bars)
+{
+    if (bars.empty ()) return;
+    API_StoryInfo info {};
+    if (ACAPI_ProjectSetting_GetStorySettings (&info) != NoError) return;
+    const bool existe = floorInd >= info.firstStory && floorInd <= info.lastStory;
+    const double piso = existe ? (*info.data)[floorInd - info.firstStory].level : 0.0;
+    BMKillHandle ((GSHandle*) &info.data);
+    double minimo = bars[0].a.z;
+    for (const auto& bar : bars) minimo = std::min ({ minimo, bar.a.z, bar.b.z });
+    API_Box3D box {};
+    API_Elem_Head head = criado.header;
+    if (!existe || ACAPI_Element_CalcBounds (&head, &box) != NoError) return;
+    const double falta = piso + minimo - box.zMin;
+    if (std::fabs (falta) < 0.05) return; // diferencas pequenas sao o raio do varao
+    API_Element element {}, mask {};
+    element.header.guid = criado.header.guid;
+    if (ACAPI_Element_Get (&element) != NoError) return;
+    ACAPI_ELEMENT_MASK_CLEAR (mask);
+    ACAPI_ELEMENT_MASK_SET (mask, API_MorphType, level);
+    element.morph.level += falta;
+    ACAPI_Element_Change (&element, &mask, nullptr, 0, true);
+}
 static GSErrCode CreateMorph (short floorInd, const std::vector<rebar::Bar>& bars)
 {
     API_Element element {};
@@ -307,6 +331,7 @@ static GSErrCode CreateMorph (short floorInd, const std::vector<rebar::Bar>& bar
     ACAPI_Body_Dispose (&body);
     if (err == NoError) err = ACAPI_Element_Create (&element, &memo);
     ACAPI_DisposeElemMemoHdls (&memo);
+    if (err == NoError) AjustarCota (element, floorInd, bars);
     return err;
 }
 

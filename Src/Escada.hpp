@@ -31,7 +31,9 @@ private:
         double v[13];
         for (short i = 0; i < 13; ++i) { DG::RealEdit e (GetReference (), 4 + 2 * i); v[i] = e.GetValue (); }
         std::string why = "diametros validos: 6, 8, 10, 12, 14, 16, 20, 25 (superior: 0 = sem)";
+        const std::vector<rebar::Degrau> lidos = s.degraus;
         s = { v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8], v[9], v[10], v[11], v[12] };
+        s.degraus = lidos;
         if (Diam (s.diam) && Diam (s.distDiam) && (s.topDiam == 0 || Diam (s.topDiam)) && rebar::StairBars (s, bars, why)) return true;
         if (!quiet) Msg (U (why));
         return false;
@@ -52,7 +54,7 @@ private:
     DG::Button ok, cancel;
     DG::UserItem view;
 };
-struct LancoLido { short floorInd; double x, y, ang, width, steps, going, rise, level; };
+struct LancoLido { short floorInd; double x, y, ang, width, steps, going, rise, level; std::vector<rebar::Degrau> degraus; };
 // 1 = escada lida, 0 = nenhuma seleccionada, -1 = seleccionada mas nao serve
 static int LerEscada (LancoLido& out, std::string& why)
 {
@@ -83,7 +85,26 @@ static int LerEscada (LancoLido& out, std::string& why)
             const double along = (p.x - mx) * ux + (p.y - my) * uy; // arranque sobre o eixo central
             const double level = box.zMax - el.stair.totalHeight - (*stories.data)[el.header.floorInd - stories.firstStory].level;
             out = { el.header.floorInd, mx + ux * along, my + uy * along, ang, el.stair.flightWidth * 1000,
-                    double (el.stair.stepNum), el.stair.treadDepth * 1000, el.stair.riserHeight * 1000, level * 1000 };
+                    double (el.stair.stepNum), el.stair.treadDepth * 1000, el.stair.riserHeight * 1000, level * 1000, {} };
+            // cada degrau e patamar do Archicad: posicao ao longo da subida e cota do topo
+            const double piso = (*stories.data)[el.header.floorInd - stories.firstStory].level;
+            const size_t n = memo.stairTreads == nullptr ? 0 : BMGetPtrSize (reinterpret_cast<GSPtr> (memo.stairTreads)) / sizeof (API_StairTreadType);
+            std::vector<rebar::Degrau> lidos;
+            for (size_t i = 0; i < n; ++i) {
+                API_Elem_Head parte = memo.stairTreads[i].head;
+                API_Box3D pb {};
+                if (ACAPI_Element_CalcBounds (&parte, &pb) != NoError || pb.zMax - pb.zMin <= 0) continue;
+                const double s = ((pb.xMin + pb.xMax) / 2 - out.x) * ux + ((pb.yMin + pb.yMax) / 2 - out.y) * uy;
+                const double acabamento = el.stair.finishVisible ? memo.stairTreads[i].thickness : 0;
+                lidos.push_back ({ s, pb.zMax - piso - acabamento });
+            }
+            std::sort (lidos.begin (), lidos.end (), [] (const rebar::Degrau& p1, const rebar::Degrau& p2) { return p1.z < p2.z; });
+            int juntos = 1;
+            for (const rebar::Degrau& dg : lidos) {
+                if (!out.degraus.empty () && dg.z - out.degraus.back ().z < 0.02) { // mesmo nivel
+                    out.degraus.back ().s += (dg.s - out.degraus.back ().s) / ++juntos;
+                } else { out.degraus.push_back (dg); juntos = 1; }
+            }
             result = 1;
         } else
             why = "piso da escada nao encontrado";
@@ -101,12 +122,13 @@ static void RunStairs ()
     StairDialog dialog;
     if (lida == 1) {
         rebar::Stair& s = dialog.s;
-        s.width = lanco.width; s.steps = lanco.steps; s.going = lanco.going; s.rise = lanco.rise; s.level = lanco.level;
+        s.width = lanco.width; s.steps = lanco.steps; s.going = lanco.going; s.rise = lanco.rise; s.level = lanco.level; s.degraus = lanco.degraus;
         dialog.Preencher ();
         dialog.Bloquear ();
     }
     if (!dialog.Invoke ()) return;
     ultimaEscada = dialog.s;
+    ultimaEscada.degraus.clear ();
     std::vector<rebar::Bar> bars; std::string why;
     if (!rebar::StairBars (dialog.s, bars, why)) { Msg (U (why)); return; }
     if (bars.size () > 4000) { Msg (U ("Mais de 4000 varoes. Aumente o espacamento.")); return; }
@@ -129,5 +151,5 @@ static void RunStairs ()
         }
     const GSErrCode err = ACAPI_CallUndoableCommand (U ("Armar escada"), [&] () -> GSErrCode { return CreateMorph (floorInd, bars); });
     if (err != NoError) { Msg (U ("Erro do Archicad. Codigo: " + std::to_string (err))); return; }
-    Report (bars, "Nota: armadura da escada a confirmar pelo projecto de estruturas.\n");
+    Report (bars, std::string (lida == 1 && lanco.degraus.size () < 2 ? "Atencao: nao foi possivel ler os degraus e patamares; armadura feita como lanco seguido.\n" : "") + "Nota: armadura da escada a confirmar pelo projecto de estruturas.\n");
 }
