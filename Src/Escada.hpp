@@ -55,6 +55,47 @@ private:
     DG::UserItem view;
 };
 struct LancoLido { short floorInd; double x, y, ang, width, steps, going, rise, level; std::vector<rebar::Degrau> degraus; };
+// faces horizontais viradas para cima no modelo 3D: tampos dos degraus e patamares
+struct Face { double s0, s1, t0, t1, z; };
+static std::vector<Face> FacesDaEscada (const API_Elem_Head& head, double ox, double oy, double ux, double uy)
+{
+    std::vector<Face> faces;
+    API_ElemInfo3D info {};
+    if (ACAPI_ModelAccess_Get3DInfo (head, &info) != NoError) return faces;
+    auto ler = [] (API_Component3D& c, API_3DTypeID tipo, Int32 indice) {
+        c.header.typeID = tipo; c.header.index = indice;
+        return ACAPI_ModelAccess_GetComponent (&c) == NoError;
+    };
+    for (Int32 ib = info.fbody; ib <= info.lbody; ++ib) {
+        API_Component3D c {};
+        if (!ler (c, API_BodyID, ib)) continue;
+        const Int32 nPgon = c.body.nPgon;
+        const API_Tranmat tm = c.body.tranmat;
+        for (Int32 j = 1; j <= nPgon; ++j) {
+            if (!ler (c, API_PgonID, j)) continue;
+            const Int32 fp = c.pgon.fpedg, lp = c.pgon.lpedg, iv = c.pgon.ivect;
+            if (!ler (c, API_VectID, iv < 0 ? -iv : iv)) continue;
+            const double nz = (iv < 0 ? -1 : 1) * (tm.tmx[8] * c.vect.x + tm.tmx[9] * c.vect.y + tm.tmx[10] * c.vect.z);
+            if (nz < 0.99) continue;
+            Face f { 1e9, -1e9, 1e9, -1e9, 0 };
+            for (Int32 k = fp; k <= lp; ++k) {
+                if (!ler (c, API_PedgID, k)) continue;
+                const Int32 pe = c.pedg.pedg;
+                if (pe == 0 || !ler (c, API_EdgeID, pe < 0 ? -pe : pe)) continue;
+                const Int32 iver = pe > 0 ? c.edge.vert1 : c.edge.vert2;
+                if (!ler (c, API_VertID, iver)) continue;
+                const double vx = c.vert.x, vy = c.vert.y, vz = c.vert.z;
+                const double x = tm.tmx[0] * vx + tm.tmx[1] * vy + tm.tmx[2] * vz + tm.tmx[3] - ox;
+                const double y = tm.tmx[4] * vx + tm.tmx[5] * vy + tm.tmx[6] * vz + tm.tmx[7] - oy;
+                const double sv = x * ux + y * uy, tv = y * ux - x * uy;
+                f.s0 = std::min (f.s0, sv); f.s1 = std::max (f.s1, sv); f.t0 = std::min (f.t0, tv); f.t1 = std::max (f.t1, tv);
+                f.z = tm.tmx[8] * vx + tm.tmx[9] * vy + tm.tmx[10] * vz + tm.tmx[11];
+            }
+            if (f.s1 - f.s0 > 0.05) faces.push_back (f);
+        }
+    }
+    return faces;
+}
 // 1 = escada lida, 0 = nenhuma seleccionada, -1 = seleccionada mas nao serve
 static int LerEscada (LancoLido& out, std::string& why)
 {
@@ -66,48 +107,60 @@ static int LerEscada (LancoLido& out, std::string& why)
         el.header.guid = neig.guid;
         if (ACAPI_Element_Get (&el) != NoError || el.header.type != API_StairID) continue;
         API_ElementMemo memo {};
-        API_Box3D box {};
-        API_Elem_Head head = el.header;
         API_StoryInfo stories {};
-        if (ACAPI_Element_GetMemo (el.header.guid, &memo, APIMemoMask_All) != NoError ||
-            ACAPI_Element_CalcBounds (&head, &box) != NoError || ACAPI_ProjectSetting_GetStorySettings (&stories) != NoError) {
+        if (ACAPI_Element_GetMemo (el.header.guid, &memo, APIMemoMask_All) != NoError || ACAPI_ProjectSetting_GetStorySettings (&stories) != NoError) {
             ACAPI_DisposeElemMemoHdls (&memo); why = "nao foi possivel ler a escada"; return -1;
         }
         int result = -1;
         const API_StairPolylineData& line = memo.stairWalkingLine;
-        if (line.polygon.nCoords != 2 || line.polygon.nArcs != 0 || line.coords == nullptr)
-            why = "so esta disponivel para escadas de um lanco recto";
-        else if (el.header.floorInd >= stories.firstStory && el.header.floorInd <= stories.lastStory) {
-            API_Coord p = (*line.coords)[1], q = (*line.coords)[2];
-            if (el.stair.inputDirection == APISD_Inverse) std::swap (p, q);
-            const double ang = std::atan2 (q.y - p.y, q.x - p.x), ux = std::cos (ang), uy = std::sin (ang);
-            const double mx = (box.xMin + box.xMax) / 2, my = (box.yMin + box.yMax) / 2;
-            const double along = (p.x - mx) * ux + (p.y - my) * uy; // arranque sobre o eixo central
-            const double level = box.zMax - el.stair.totalHeight - (*stories.data)[el.header.floorInd - stories.firstStory].level;
-            out = { el.header.floorInd, mx + ux * along, my + uy * along, ang, el.stair.flightWidth * 1000,
-                    double (el.stair.stepNum), el.stair.treadDepth * 1000, el.stair.riserHeight * 1000, level * 1000, {} };
-            // cada degrau e patamar do Archicad: posicao ao longo da subida e cota do topo
-            const double piso = (*stories.data)[el.header.floorInd - stories.firstStory].level;
-            const size_t n = memo.stairTreads == nullptr ? 0 : BMGetPtrSize (reinterpret_cast<GSPtr> (memo.stairTreads)) / sizeof (API_StairTreadType);
-            std::vector<rebar::Degrau> lidos;
-            for (size_t i = 0; i < n; ++i) {
-                API_Elem_Head parte = memo.stairTreads[i].head;
-                API_Box3D pb {};
-                if (ACAPI_Element_CalcBounds (&parte, &pb) != NoError || pb.zMax - pb.zMin <= 0) continue;
-                const double s = ((pb.xMin + pb.xMax) / 2 - out.x) * ux + ((pb.yMin + pb.yMax) / 2 - out.y) * uy;
-                const double acabamento = el.stair.finishVisible ? memo.stairTreads[i].thickness : 0;
-                lidos.push_back ({ s, pb.zMax - piso - acabamento });
+        const Int32 nc = line.polygon.nCoords;
+        bool recta = nc >= 2 && line.polygon.nArcs == 0 && line.coords != nullptr;
+        API_Coord p {}, q {};
+        if (recta) {
+            p = (*line.coords)[1]; q = (*line.coords)[nc];
+            const double len = std::hypot (q.x - p.x, q.y - p.y);
+            recta = len > 0.1;
+            for (Int32 k = 2; recta && k < nc; ++k) {
+                const API_Coord m = (*line.coords)[k];
+                recta = std::fabs ((q.x - p.x) * (m.y - p.y) - (q.y - p.y) * (m.x - p.x)) / len < 0.02;
             }
-            std::sort (lidos.begin (), lidos.end (), [] (const rebar::Degrau& p1, const rebar::Degrau& p2) { return p1.z < p2.z; });
-            int juntos = 1;
-            for (const rebar::Degrau& dg : lidos) {
-                if (!out.degraus.empty () && dg.z - out.degraus.back ().z < 0.02) { // mesmo nivel
-                    out.degraus.back ().s += (dg.s - out.degraus.back ().s) / ++juntos;
-                } else { out.degraus.push_back (dg); juntos = 1; }
-            }
-            result = 1;
-        } else
+        }
+        if (!recta)
+            why = "so esta disponivel para escadas em linha recta (com ou sem patamares)";
+        else if (el.header.floorInd < stories.firstStory || el.header.floorInd > stories.lastStory)
             why = "piso da escada nao encontrado";
+        else {
+            double ang = std::atan2 (q.y - p.y, q.x - p.x), ux = std::cos (ang), uy = std::sin (ang);
+            std::vector<Face> faces = FacesDaEscada (el.header, p.x, p.y, ux, uy);
+            std::sort (faces.begin (), faces.end (), [] (const Face& a, const Face& b) { return a.z < b.z; });
+            if (faces.size () > 1 && faces.back ().s0 < faces.front ().s0) { // a subida e no sentido contrario
+                ang += PI; ux = -ux; uy = -uy;
+                for (Face& f : faces) f = { -f.s1, -f.s0, -f.t1, -f.t0, f.z };
+            }
+            std::vector<Face> niveis;
+            for (const Face& f : faces) {
+                if (!niveis.empty () && f.z - niveis.back ().z < 0.03) {
+                    Face& n = niveis.back ();
+                    n.s0 = std::min (n.s0, f.s0); n.s1 = std::max (n.s1, f.s1); n.t0 = std::min (n.t0, f.t0); n.t1 = std::max (n.t1, f.t1);
+                } else
+                    niveis.push_back (f);
+            }
+            if (niveis.size () < 2) why = "nao foi possivel ler os degraus no modelo 3D. Abra a janela 3D e tente de novo";
+            else {
+                const double piso = (*stories.data)[el.header.floorInd - stories.firstStory].level;
+                const size_t n = memo.stairTreads == nullptr ? 0 : BMGetPtrSize (reinterpret_cast<GSPtr> (memo.stairTreads)) / sizeof (API_StairTreadType);
+                const double acabamento = el.stair.finishVisible && n > 0 ? memo.stairTreads[0].thickness : 0;
+                const double r = el.stair.riserHeight, g = el.stair.treadDepth, s0 = niveis[0].s0;
+                const double t = (niveis[0].t0 + niveis[0].t1) / 2; // eixo do lanco
+                out = { el.header.floorInd, p.x + ux * s0 - uy * t, p.y + uy * s0 + ux * t, ang, el.stair.flightWidth * 1000,
+                        double (el.stair.stepNum), g * 1000, r * 1000, 0, {} };
+                for (const Face& f : niveis) out.degraus.push_back ({ f.s0 - s0, f.z - piso - acabamento });
+                if (out.degraus.size () < el.stair.stepNum) // o ultimo espelho chega ao piso de cima
+                    out.degraus.push_back ({ out.degraus.back ().s + g, out.degraus.back ().z + r });
+                out.level = (out.degraus[0].z - r) * 1000;
+                result = 1;
+            }
+        }
         BMKillHandle ((GSHandle*) &stories.data);
         ACAPI_DisposeElemMemoHdls (&memo);
         return result;
@@ -158,5 +211,5 @@ static void RunStairs ()
         return CreateMorph (floorInd, bars);
     });
     if (err != NoError) { Msg (U ("Erro do Archicad. Codigo: " + std::to_string (err))); return; }
-    Report (bars, std::string (lida == 1 && lanco.degraus.size () < 2 ? "Atencao: nao foi possivel ler os degraus e patamares; armadura feita como lanco seguido.\n" : "") + "Nota: armadura da escada a confirmar pelo projecto de estruturas.\n");
+    Report (bars, std::string (lida == 1 && lanco.degraus.size () < 2 ? "Atencao: nao foi possivel ler os degraus e patamares; armadura feita como lanco seguido.\n" : "") + (lida == 1 ? "Niveis lidos na escada: " + std::to_string (lanco.degraus.size ()) + " (de " + std::to_string (int (lanco.steps)) + " degraus).\n" : std::string ()) + "Nota: armadura da escada a confirmar pelo projecto de estruturas.\n");
 }

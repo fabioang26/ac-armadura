@@ -10,5 +10,6 @@
 #define ID_BEAM_DLG			32730
 #define ID_LIBRARY_DLG		32740
 #define ID_STAIR_DLG		32750
+#define ID_LINK_DLG		32760
 
 #endif

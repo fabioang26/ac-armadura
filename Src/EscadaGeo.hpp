@@ -7,7 +7,7 @@
 #include "Rebar.hpp"
 #include "SapataGeo.hpp"
 namespace rebar {
-struct Degrau { double s, z; }; // centro ao longo da subida e cota do topo (m)
+struct Degrau { double s, z; }; // inicio (espelho) ao longo da subida e cota do topo (m)
 struct Stair { double width = 1200, steps = 16, going = 280, rise = 175, thick = 150, cover = 25,
     diam = 12, spac = 150, distDiam = 8, distSpac = 200, topDiam = 10, anchor = 500, level = 0;
     std::vector<Degrau> degraus = {}; }; // vazio = lanco uniforme sem patamares
@@ -30,13 +30,7 @@ inline bool StairBars (const Stair& s, std::vector<Bar>& out, std::string& err)
     std::vector<double> ini, top;
     const std::vector<Degrau>& dg = s.degraus;
     if (dg.size () >= 2) {
-        const size_t m = dg.size ();
-        for (size_t k = 0; k < m; ++k) {
-            const bool antes = k == 0 || dg[k].s - dg[k - 1].s > 1.3 * g, depois = k + 1 == m || dg[k + 1].s - dg[k].s > 1.3 * g;
-            const bool patamar = k > 0 && antes && depois && k + 1 < m;
-            ini.push_back (patamar ? ini.back () + g : dg[k].s - g / 2);
-            top.push_back (dg[k].z - z0);
-        }
+        for (const Degrau& p : dg) { ini.push_back (p.s); top.push_back (p.z - z0); }
     } else
         for (int i = 0; i < n; ++i) { ini.push_back (i * g); top.push_back ((i + 1) * r); }
     const size_t m = ini.size ();

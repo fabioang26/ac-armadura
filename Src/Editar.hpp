@@ -27,6 +27,7 @@ static void Mover (const double* antes, const double* agora, const double* novo,
             for (int k = 0; k < 3; ++k) out[4 * i + j] += r[4 * i + k] * novo[4 * k + j];
         }
 }
+#include "Ligacao.hpp"
 static bool Editar (const API_Element& antigo, Dados d)
 {
     std::vector<rebar::Bar> bars; std::string why;
@@ -104,12 +105,20 @@ static bool EditarSeleccionada ()
     API_SelectionInfo info {}; GS::Array<API_Neig> neigs;
     ACAPI_Selection_Get (&info, &neigs, false);
     BMKillHandle ((GSHandle*) &info.marquee.coords);
+    std::vector<Seleccionada> lista;
+    int vigas = 0;
     for (const API_Neig& neig : neigs) {
-        API_Element el {};
-        el.header.guid = neig.guid;
-        Dados d;
-        if (ACAPI_Element_Get (&el) == NoError && el.header.type == API_MorphID && LerDados (neig.guid, d))
-            return Editar (el, d);
+        Seleccionada s {};
+        s.el.header.guid = neig.guid;
+        if (ACAPI_Element_Get (&s.el) == NoError && s.el.header.type == API_MorphID && LerDados (neig.guid, s.d)) {
+            if (s.d.tipo == 2) ++vigas;
+            lista.push_back (s);
+        }
     }
-    return false;
+    if (lista.empty ()) return false;
+    // duas ou mais armaduras com pelo menos uma viga: ligar; uma so: editar
+    bool soVigasEPilares = true;
+    for (const Seleccionada& s : lista) if (s.d.tipo != 1 && s.d.tipo != 2) soVigasEPilares = false;
+    if (lista.size () > 1 && vigas > 0 && soVigasEPilares) { LigarArmaduras (lista); return true; }
+    return Editar (lista[0].el, lista[0].d);
 }
