@@ -232,6 +232,57 @@
 }
 
 
+'GDLG' ID_CALC_DLG Modal 40 40 760 420 "Calculo de viga - Eurocodigo 2" {
+/* [  1] */ Button 635 385 110 23 LargePlain "Usar nas vigas"
+/* [  2] */ Button 515 385 110 23 LargePlain "Fechar"
+/* [3] */ LeftText 15 15 180 23 LargePlain vCenter "Vao (m)"
+/* [4] */ RealEdit 200 15 90 23 LargePlain "" ""
+/* [5] */ LeftText 15 45 180 23 LargePlain vCenter "Largura b (mm)"
+/* [6] */ RealEdit 200 45 90 23 LargePlain "" ""
+/* [7] */ LeftText 15 75 180 23 LargePlain vCenter "Altura h (mm)"
+/* [8] */ RealEdit 200 75 90 23 LargePlain "" ""
+/* [9] */ LeftText 15 105 180 23 LargePlain vCenter "Recobrimento (mm)"
+/* [10] */ RealEdit 200 105 90 23 LargePlain "" ""
+/* [11] */ LeftText 15 135 180 23 LargePlain vCenter "Betao fck (MPa)"
+/* [12] */ RealEdit 200 135 90 23 LargePlain "" ""
+/* [13] */ LeftText 15 165 180 23 LargePlain vCenter "Aco fyk (MPa)"
+/* [14] */ RealEdit 200 165 90 23 LargePlain "" ""
+/* [15] */ LeftText 15 195 180 23 LargePlain vCenter "Carga permanente (kN/m)"
+/* [16] */ RealEdit 200 195 90 23 LargePlain "" ""
+/* [17] */ LeftText 15 225 180 23 LargePlain vCenter "Sobrecarga (kN/m)"
+/* [18] */ RealEdit 200 225 90 23 LargePlain "" ""
+/* [19] */ LeftText 15 255 180 23 LargePlain vCenter "Apoio (1 a 4)"
+/* [20] */ RealEdit 200 255 90 23 LargePlain "" ""
+/* [ 21] */ LeftText 315 15 430 355 LargePlain ""
+/* [ 22] */ LeftText 15 290 280 85 SmallPlain "Apoio: 1 = simplesmente apoiada, 2 = encastrada nas duas pontas, 3 = encastrada e apoiada, 4 = consola. Cargas sem o peso proprio."
+}
+
+'DLGH' ID_CALC_DLG DLG_Calculo {
+1	""	Item_1
+2	""	Item_2
+3	""	Item_3
+4	""	Item_4
+5	""	Item_5
+6	""	Item_6
+7	""	Item_7
+8	""	Item_8
+9	""	Item_9
+10	""	Item_10
+11	""	Item_11
+12	""	Item_12
+13	""	Item_13
+14	""	Item_14
+15	""	Item_15
+16	""	Item_16
+17	""	Item_17
+18	""	Item_18
+19	""	Item_19
+20	""	Item_20
+21	""	Item_21
+22	""	Item_22
+}
+
+
 'GDLG' ID_PALETTE_DLG Palette | topCaption | close 0 0 1200 124 "KAZA26" {
 /* [  1] */ UserItem 0 0 1200 124
 }
