@@ -425,6 +425,7 @@ static void Report (const std::vector<rebar::Bar>& bars, std::string text)
 #include "Biblioteca.hpp"
 #include "Escada.hpp"
 #include "Editar.hpp"
+#include "Calculo.hpp"
 
 static void RunCommand ()
 {

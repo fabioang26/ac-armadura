@@ -1,0 +1,92 @@
+#pragma once
+// incluido em AddOnMain.cpp depois de Editar.hpp: janela de calculo de vigas
+#include "CalculoVigaGeo.hpp"
+#include <cstdio>
+static calc::Viga ultimoCalculo;
+class CalculoDialog : public DG::ModalDialog, public DG::ButtonItemObserver, public DG::CompoundItemObserver, public DG::RealEditObserver
+{
+public:
+    calc::Viga v = ultimoCalculo;
+    calc::Resultado r;
+    DG::SetAndRestoreEditUpdateDelay delay { 300 };
+    CalculoDialog () : DG::ModalDialog (ACAPI_GetOwnResModule (), ID_CALC_DLG, ACAPI_GetOwnResModule ()),
+        ok (GetReference (), 1), cancel (GetReference (), 2), texto (GetReference (), 21)
+    {
+        AttachToAllItems (*this);
+    }
+    void Preencher ()
+    {
+        const double x[] = { v.L, v.b, v.h, v.c, v.fck, v.fyk, v.g, v.q, double (v.apoio) };
+        for (short i = 0; i < 9; ++i) { DG::RealEdit e (GetReference (), 4 + 2 * i); e.SetValue (x[i]); }
+        Actualizar ();
+    }
+    ~CalculoDialog () { DetachFromAllItems (*this); }
+private:
+    static std::string N (double x, int casas = 1)
+    {
+        char s[32]; std::snprintf (s, sizeof s, "%.*f", casas, x); return s;
+    }
+    void Actualizar ()
+    {
+        double x[9];
+        for (short i = 0; i < 9; ++i) { DG::RealEdit e (GetReference (), 4 + 2 * i); x[i] = e.GetValue (); }
+        v = { x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], int (x[8] + 0.5) };
+        r = calc::Calcular (v);
+        if (!r.erro.empty ()) { texto.SetText (U (r.erro)); return; }
+        const char* nomes[] = { "Simplesmente apoiada", "Encastrada nas duas pontas", "Encastrada e apoiada", "Consola" };
+        std::string t = std::string (nomes[v.apoio - 1]) + "\n\nCarga de calculo: " + N (r.w) + " kN/m (inclui peso proprio)\n" +
+            "Momento no vao: " + N (r.Mvao) + " kNm\nMomento no apoio: " + N (r.Mapoio) + " kNm\n" +
+            "Esforco transverso (a d do apoio): " + N (r.VEd) + " kN\n\n" +
+            "Armadura inferior: " + std::to_string (r.baixo.n) + " x D" + std::to_string (r.baixo.d) + " (" + N (r.baixo.As / 100, 2) + " cm2)\n" +
+            "Armadura superior: " + std::to_string (r.cima.n) + " x D" + std::to_string (r.cima.d) + " (" + N (r.cima.As / 100, 2) + " cm2)\n" +
+            "Estribos D" + std::to_string (r.estribo) + ": " + std::to_string (r.sApoio) + " mm junto aos apoios, " + std::to_string (r.sVao) + " mm no vao\n\n" +
+            "Flecha (l/d): " + N (r.ld) + " de " + N (r.ldMax) + (r.ld <= r.ldMax ? "  VERIFICA" : "  NAO VERIFICA: aumente a altura") + "\n\n" +
+            "Pre-dimensionamento. Nao inclui sismo, torcao, fendilhacao nem amarracoes. Validar por engenheiro de estruturas.";
+        texto.SetText (U (t));
+    }
+    virtual void RealEditChanged (const DG::RealEditChangeEvent&) override { Actualizar (); }
+    virtual void ButtonClicked (const DG::ButtonClickEvent& ev) override
+    {
+        if (ev.GetSource () == &cancel) { PostCloseRequest (DG::ModalDialog::Cancel); return; }
+        if (ev.GetSource () != &ok) return;
+        Actualizar ();
+        if (!r.erro.empty ()) { Msg (U (r.erro)); return; }
+        if (r.ld > r.ldMax) { Msg (U ("A flecha nao verifica. Aumente a altura antes de usar a armadura.")); return; }
+        PostCloseRequest (DG::ModalDialog::Accept);
+    }
+    DG::Button ok, cancel;
+    DG::LeftText texto;
+};
+// vao e seccao da primeira viga recta seleccionada
+static void LerVigaSeleccionada (calc::Viga& v)
+{
+    API_SelectionInfo info {}; GS::Array<API_Neig> neigs;
+    ACAPI_Selection_Get (&info, &neigs, false);
+    BMKillHandle ((GSHandle*) &info.marquee.coords);
+    for (const API_Neig& neig : neigs) {
+        API_Element el {}; el.header.guid = neig.guid;
+        if (ACAPI_Element_Get (&el) != NoError || el.header.type.typeID != API_BeamID) continue;
+        API_ElementMemo memo {};
+        if (ACAPI_Element_GetMemo (el.header.guid, &memo, APIMemoMask_BeamSegment) != NoError || memo.beamSegments == nullptr) continue;
+        const auto& seg = memo.beamSegments[0].assemblySegmentData;
+        v.L = std::hypot (el.beam.endC.x - el.beam.begC.x, el.beam.endC.y - el.beam.begC.y);
+        v.b = seg.nominalWidth * 1000; v.h = seg.nominalHeight * 1000;
+        ACAPI_DisposeElemMemoHdls (&memo);
+        return;
+    }
+}
+static void RunCalculo ()
+{
+    CalculoDialog dialog;
+    LerVigaSeleccionada (dialog.v);
+    dialog.Preencher ();
+    const bool usar = dialog.Invoke ();
+    ultimoCalculo = dialog.v;
+    if (!usar) return;
+    const calc::Resultado& r = dialog.r;
+    ultimaViga.cover = dialog.v.c;
+    ultimaViga.bot = r.baixo.d; ultimaViga.nBot = r.baixo.n;
+    ultimaViga.top = r.cima.d; ultimaViga.nTop = r.cima.n;
+    ultimaViga.st = r.estribo; ultimaViga.endSpac = r.sApoio; ultimaViga.spac = r.sVao;
+    Msg (U ("Armadura calculada guardada. Clique em Vigas para a inserir na viga seleccionada."));
+}

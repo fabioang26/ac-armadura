@@ -11,5 +11,6 @@
 #define ID_LIBRARY_DLG		32740
 #define ID_STAIR_DLG		32750
 #define ID_LINK_DLG		32760
+#define ID_CALC_DLG		32770
 
 #endif
