@@ -7,7 +7,8 @@ class StairDialog : public DG::ModalDialog, public DG::ButtonItemObserver, publi
 {
 public:
     rebar::Stair s = ultimaEscada;
-    DG::SetAndRestoreEditUpdateDelay delay { 300 };
+    DG::SetAndRestoreEditUpdateDelay delay { 100 }; // actualiza enquanto escreve
+    VistaViva vista;
     StairDialog () : DG::ModalDialog (ACAPI_GetOwnResModule (), ID_STAIR_DLG, ACAPI_GetOwnResModule ()),
         ok (GetReference (), 1), cancel (GetReference (), 2), view (GetReference (), 29)
     {
@@ -48,7 +49,7 @@ private:
     {
         std::vector<rebar::Bar> bars;
         Read (true, bars);
-        DrawBars (ev, view, bars);
+        DrawBars (ev, view, bars, vista);
     }
     virtual void RealEditChanged (const DG::RealEditChangeEvent&) override { view.Redraw (); }
     DG::Button ok, cancel;

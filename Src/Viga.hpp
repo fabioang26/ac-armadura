@@ -8,7 +8,8 @@ class BeamDialog : public DG::ModalDialog, public DG::ButtonItemObserver, public
 public:
     rebar::Beam c = ultimaViga;
     double len = 4, w = 0.25, h = 0.4; // viga mostrada no desenho
-    DG::SetAndRestoreEditUpdateDelay delay { 300 };
+    DG::SetAndRestoreEditUpdateDelay delay { 100 }; // actualiza enquanto escreve
+    VistaViva vista;
     BeamDialog () : DG::ModalDialog (ACAPI_GetOwnResModule (), ID_BEAM_DLG, ACAPI_GetOwnResModule ()),
         ok (GetReference (), 1), cancel (GetReference (), 2), view (GetReference (), 21)
     {
@@ -66,7 +67,7 @@ private:
     {
         std::vector<rebar::Bar> bars; std::string why;
         if (Read (true)) rebar::BeamBars (len, w, h, 0, c, bars, why);
-        DrawBars (ev, view, bars);
+        DrawBars (ev, view, bars, vista);
     }
     virtual void RealEditChanged (const DG::RealEditChangeEvent&) override { view.Redraw (); }
 

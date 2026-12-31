@@ -8,7 +8,8 @@ class ColumnDialog : public DG::ModalDialog, public DG::ButtonItemObserver, publ
 public:
     rebar::Column c = ultimoPilar;
     double pa = 0.25, pb = 0.25, ph = 3.0; // pilar mostrado no desenho
-    DG::SetAndRestoreEditUpdateDelay delay { 300 };
+    DG::SetAndRestoreEditUpdateDelay delay { 100 }; // actualiza enquanto escreve
+    VistaViva vista;
     ColumnDialog () : DG::ModalDialog (ACAPI_GetOwnResModule (), ID_COLUMN_DLG, ACAPI_GetOwnResModule ()),
         ok (GetReference (), 1), cancel (GetReference (), 2), view (GetReference (), 19)
     {
@@ -56,7 +57,7 @@ private:
     {
         std::vector<rebar::Bar> bars; std::string why;
         if (Read (true)) rebar::ColumnBars (pa, pb, 0, ph, c, bars, why);
-        DrawBars (ev, view, bars);
+        DrawBars (ev, view, bars, vista);
     }
     virtual void RealEditChanged (const DG::RealEditChangeEvent&) override { view.Redraw (); }
 

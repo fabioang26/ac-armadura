@@ -124,7 +124,8 @@ class RebarDialog : public DG::ModalDialog,
 {
 public:
     rebar::Params params;
-    DG::SetAndRestoreEditUpdateDelay delay { 300 };
+    DG::SetAndRestoreEditUpdateDelay delay { 100 }; // actualiza enquanto escreve
+    VistaViva vista;
 
     explicit RebarDialog (const Host& h) :
         DG::ModalDialog (ACAPI_GetOwnResModule (), ID_ADDON_DLG, ACAPI_GetOwnResModule ()),
@@ -240,7 +241,7 @@ private:
             if (host.isSlab) rebar::SlabBars (host.rings, host.zTop, host.thickness, params, bars, why);
             else rebar::WallBars (host.beg, host.end, host.sA, host.sB, host.z0, host.height, host.openings, params, bars, why);
         }
-        DrawBars (ev, view, bars);
+        DrawBars (ev, view, bars, vista);
     }
     virtual void RealEditChanged (const DG::RealEditChangeEvent&) override { view.Redraw (); }
     virtual void CheckItemChanged (const DG::CheckItemChangeEvent&) override { view.Redraw (); }

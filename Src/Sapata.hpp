@@ -28,7 +28,8 @@ class FootingDialog : public DG::ModalDialog, public DG::ButtonItemObserver, pub
 public:
     rebar::Footing f = ultimaSapata;
     double pa = 0, pb = 0; // pilar seleccionado (mm), 0 = usar os campos
-    DG::SetAndRestoreEditUpdateDelay delay { 300 };
+    DG::SetAndRestoreEditUpdateDelay delay { 100 }; // actualiza enquanto escreve
+    VistaViva vista;
     double lenX = 1200, lenY = 1200, depth = 400; // mm, so para sapatas a partir de pilares
     FootingDialog () : DG::ModalDialog (ACAPI_GetOwnResModule (), ID_FOOTING_DLG, ACAPI_GetOwnResModule ()),
         ok (GetReference (), 1), cancel (GetReference (), 2), view (GetReference (), 27)
@@ -73,7 +74,7 @@ private:
         std::vector<rebar::Bar> bars; std::string why;
         if (Read (true) && pa > 0) { f.colA = pa; f.colB = pb; }
         if (Read (true)) rebar::FootingBars (-lenX / 2000, lenX / 2000, -lenY / 2000, lenY / 2000, 0, depth / 1000, f, bars, why);
-        DrawBars (ev, view, bars);
+        DrawBars (ev, view, bars, vista);
     }
     virtual void RealEditChanged (const DG::RealEditChangeEvent&) override { view.Redraw (); }
     virtual void CheckItemChanged (const DG::CheckItemChangeEvent&) override { view.Redraw (); }
