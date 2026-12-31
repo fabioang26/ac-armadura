@@ -2,13 +2,28 @@
 // desenho 3D (isometrico) dos varoes dentro das janelas, com destaque do que acabou de mudar
 #include "DGNativeContexts.hpp"
 #include <array>
+#include <chrono>
 #include <set>
 // estado da pre-visualizacao de uma janela
-struct VistaViva { std::vector<rebar::Bar> antes, agora; };
+struct VistaViva { std::vector<rebar::Bar> antes, agora; std::chrono::steady_clock::time_point visto; };
+// o Archicad so avisa que um campo mudou ao sair dele: por isso a janela confere os valores varias vezes por segundo
+static bool HoraDeConferir (VistaViva& vista)
+{
+    const auto t = std::chrono::steady_clock::now ();
+    if (t - vista.visto < std::chrono::milliseconds (150)) return false;
+    vista.visto = t;
+    return true;
+}
 static std::array<long, 7> ChaveVarao (const rebar::Bar& b)
 {
     auto mm = [] (double v) { return std::lround (v * 1000); };
     return { mm (b.a.x), mm (b.a.y), mm (b.a.z), mm (b.b.x), mm (b.b.y), mm (b.b.z), long (b.diamMm) };
+}
+static bool Diferentes (const std::vector<rebar::Bar>& a, const std::vector<rebar::Bar>& b)
+{
+    if (a.size () != b.size ()) return true;
+    for (size_t i = 0; i < a.size (); ++i) if (ChaveVarao (a[i]) != ChaveVarao (b[i])) return true;
+    return false;
 }
 // verde e grosso = novo ou alterado; vermelho claro = como estava antes; restantes = sem mudanca
 static void DrawBars (const DG::UserItemUpdateEvent& ev, const DG::UserItem& item, const std::vector<rebar::Bar>& bars, VistaViva& vista)
@@ -17,8 +32,7 @@ static void DrawBars (const DG::UserItemUpdateEvent& ev, const DG::UserItem& ite
     ctx.Clear ();
     const bool incompleto = bars.empty (); // valor a meio de ser escrito: mantem o ultimo desenho
     if (!incompleto) {
-        bool mudou = bars.size () != vista.agora.size ();
-        for (size_t i = 0; !mudou && i < bars.size (); ++i) mudou = ChaveVarao (bars[i]) != ChaveVarao (vista.agora[i]);
+        const bool mudou = Diferentes (bars, vista.agora);
         if (mudou) {
             vista.antes = vista.agora.empty () ? bars : vista.agora;
             vista.agora = bars;

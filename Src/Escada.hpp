@@ -1,36 +1,45 @@
 #pragma once
+#include <map>
+#include <memory>
 // incluido em AddOnMain.cpp depois de Biblioteca.hpp
 #include "EscadaGeo.hpp"
 static rebar::Stair ultimaEscada; // ultimos valores usados nesta sessao
 class StairDialog : public DG::ModalDialog, public DG::ButtonItemObserver, public DG::CompoundItemObserver,
-    public DG::RealEditObserver, public DG::UserItemObserver
+    public DG::RealEditObserver, public DG::UserItemObserver,
+    public DG::PanelObserver
 {
 public:
+    // os campos tem de existir enquanto a janela esta aberta, senao o Archicad nao avisa quando mudam
+    std::map<short, std::unique_ptr<DG::RealEdit>> campos;
+    DG::RealEdit& Campo (short item) { return *campos.at (item); }
     rebar::Stair s = ultimaEscada;
     DG::SetAndRestoreEditUpdateDelay delay { 100 }; // actualiza enquanto escreve
     VistaViva vista;
     StairDialog () : DG::ModalDialog (ACAPI_GetOwnResModule (), ID_STAIR_DLG, ACAPI_GetOwnResModule ()),
         ok (GetReference (), 1), cancel (GetReference (), 2), view (GetReference (), 29)
     {
+        for (short item : { 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28 })
+            campos[item].reset (new DG::RealEdit (GetReference (), item));
         AttachToAllItems (*this);
+        Attach (*this); EnableIdleEvent ();
         Preencher ();
     }
     void Preencher ()
     {
         const double v[] = { s.width, s.steps, s.going, s.rise, s.thick, s.cover, s.diam, s.spac, s.distDiam, s.distSpac, s.topDiam, s.anchor, s.level };
-        for (short i = 0; i < 13; ++i) { DG::RealEdit e (GetReference (), 4 + 2 * i); e.SetValue (v[i]); }
+        for (short i = 0; i < 13; ++i) { DG::RealEdit& e = Campo (4 + 2 * i); e.SetValue (v[i]); }
     }
     void Bloquear () // medidas lidas da escada do projecto: so leitura
     {
-        for (short item : { 4, 6, 8, 10, 28 }) DG::RealEdit (GetReference (), item).Disable ();
+        for (short item : { 4, 6, 8, 10, 28 }) Campo (item).Disable ();
     }
-    ~StairDialog () { DetachFromAllItems (*this); }
+    ~StairDialog () { Detach (*this); DetachFromAllItems (*this); }
 private:
     static bool Diam (double d) { for (int v : { 6, 8, 10, 12, 14, 16, 20, 25 }) if (std::fabs (d - v) < 1e-6) return true; return false; }
     bool Read (bool quiet, std::vector<rebar::Bar>& bars)
     {
         double v[13];
-        for (short i = 0; i < 13; ++i) { DG::RealEdit e (GetReference (), 4 + 2 * i); v[i] = e.GetValue (); }
+        for (short i = 0; i < 13; ++i) { DG::RealEdit& e = Campo (4 + 2 * i); v[i] = e.GetValue (); }
         std::string why = "diametros validos: 6, 8, 10, 12, 14, 16, 20, 25 (superior: 0 = sem)";
         const std::vector<rebar::Degrau> lidos = s.degraus;
         s = { v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8], v[9], v[10], v[11], v[12] };
@@ -45,11 +54,21 @@ private:
         if (ev.GetSource () == &cancel) PostCloseRequest (DG::ModalDialog::Cancel);
         else if (ev.GetSource () == &ok && Read (false, bars)) PostCloseRequest (DG::ModalDialog::Accept);
     }
-    virtual void UserItemUpdate (const DG::UserItemUpdateEvent& ev) override
+    std::vector<rebar::Bar> Calcular () // varoes com os valores que estao agora nos campos
     {
         std::vector<rebar::Bar> bars;
         Read (true, bars);
-        DrawBars (ev, view, bars, vista);
+        return bars;
+    }
+    virtual void PanelIdle (const DG::PanelIdleEvent&) override
+    {
+        if (!HoraDeConferir (vista)) return;
+        const std::vector<rebar::Bar> bars = Calcular ();
+        if (!bars.empty () && Diferentes (bars, vista.agora)) { view.Invalidate (); view.Redraw (); }
+    }
+    virtual void UserItemUpdate (const DG::UserItemUpdateEvent& ev) override
+    {
+        DrawBars (ev, view, Calcular (), vista);
     }
     virtual void RealEditChanged (const DG::RealEditChangeEvent&) override { view.Redraw (); }
     DG::Button ok, cancel;

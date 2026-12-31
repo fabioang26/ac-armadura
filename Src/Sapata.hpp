@@ -1,4 +1,6 @@
 #pragma once
+#include <map>
+#include <memory>
 // incluido em AddOnMain.cpp depois de Report()
 struct Col { short floorInd; double x, y, ang, base, a, b, h; };
 static std::vector<Col> ReadColumns (std::string& problems)
@@ -23,9 +25,14 @@ static std::vector<Col> ReadColumns (std::string& problems)
 }
 static rebar::Footing ultimaSapata; // ultimos valores usados nesta sessao
 class FootingDialog : public DG::ModalDialog, public DG::ButtonItemObserver, public DG::CompoundItemObserver,
-    public DG::RealEditObserver, public DG::CheckItemObserver, public DG::UserItemObserver
+    public DG::RealEditObserver, public DG::CheckItemObserver, public DG::UserItemObserver,
+    public DG::PanelObserver
 {
 public:
+    // os campos tem de existir enquanto a janela esta aberta, senao o Archicad nao avisa quando mudam
+    std::map<short, std::unique_ptr<DG::RealEdit>> campos;
+    DG::RealEdit& Campo (short item) { return *campos.at (item); }
+    std::unique_ptr<DG::CheckBox> caixa;
     rebar::Footing f = ultimaSapata;
     double pa = 0, pb = 0; // pilar seleccionado (mm), 0 = usar os campos
     DG::SetAndRestoreEditUpdateDelay delay { 100 }; // actualiza enquanto escreve
@@ -34,31 +41,35 @@ public:
     FootingDialog () : DG::ModalDialog (ACAPI_GetOwnResModule (), ID_FOOTING_DLG, ACAPI_GetOwnResModule ()),
         ok (GetReference (), 1), cancel (GetReference (), 2), view (GetReference (), 27)
     {
+        for (short item : { 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26 })
+            campos[item].reset (new DG::RealEdit (GetReference (), item));
+        caixa.reset (new DG::CheckBox (GetReference (), 28));
         AttachToAllItems (*this);
-        if (f.gaiola) DG::CheckBox (GetReference (), 28).Check ();
+        Attach (*this); EnableIdleEvent ();
+        if (f.gaiola) (*caixa).Check ();
         const double v[] = { f.cover, double (f.diam), f.spac, f.colA, f.colB, double (f.starter), f.starterH, double (f.stDiam), f.stSpac, lenX, lenY, depth };
-        for (short i = 0; i < 12; ++i) { DG::RealEdit e (GetReference (), 4 + 2 * i); e.SetValue (v[i]); }
+        for (short i = 0; i < 12; ++i) { DG::RealEdit& e = Campo (4 + 2 * i); e.SetValue (v[i]); }
     }
     void Medidas (double x, double y, double prof) // mm, ao editar uma sapata existente
     {
         const double v[] = { x, y, prof };
-        for (short i = 0; i < 3; ++i) { DG::RealEdit e (GetReference (), 22 + 2 * i); e.SetValue (v[i]); }
+        for (short i = 0; i < 3; ++i) { DG::RealEdit& e = Campo (22 + 2 * i); e.SetValue (v[i]); }
         lenX = x; lenY = y; depth = prof;
     }
-    ~FootingDialog () { DetachFromAllItems (*this); }
+    ~FootingDialog () { Detach (*this); DetachFromAllItems (*this); }
 private:
     static bool Diam (double d) { for (int v : { 6, 8, 10, 12, 14, 16, 20, 25, 32 }) if (std::fabs (d - v) < 1e-6) return true; return false; }
     bool Read (bool quiet = false)
     {
         double v[12];
-        for (short i = 0; i < 12; ++i) { DG::RealEdit e (GetReference (), 4 + 2 * i); v[i] = e.GetValue (); }
+        for (short i = 0; i < 12; ++i) { DG::RealEdit& e = Campo (4 + 2 * i); v[i] = e.GetValue (); }
         if (v[0] < 20 || v[0] > 100 || !Diam (v[1]) || !Diam (v[5]) || !Diam (v[7]) || v[2] < 50 || v[2] > 500 ||
             v[3] < 150 || v[4] < 150 || v[6] < 200 || v[6] > 3000 || v[8] < 50 || v[8] > 400 ||
             v[9] < 500 || v[9] > 6000 || v[10] < 500 || v[10] > 6000 || v[11] < 200 || v[11] > 2000) {
             if (!quiet) Msg (U ("Valores invalidos. Verifique diametros, recobrimento, espacamentos e medidas.")); return false;
         }
         f = { v[0], v[2], v[3], v[4], v[6], v[8], int (v[1] + 0.5), int (v[7] + 0.5), int (v[5] + 0.5) };
-        f.gaiola = DG::CheckBox (GetReference (), 28).IsChecked ();
+        f.gaiola = (*caixa).IsChecked ();
         lenX = v[9]; lenY = v[10]; depth = v[11];
         return true;
     }
@@ -69,12 +80,22 @@ private:
     }
     DG::Button ok, cancel;
     DG::UserItem view;
-    virtual void UserItemUpdate (const DG::UserItemUpdateEvent& ev) override
+    std::vector<rebar::Bar> Calcular () // varoes com os valores que estao agora nos campos
     {
         std::vector<rebar::Bar> bars; std::string why;
         if (Read (true) && pa > 0) { f.colA = pa; f.colB = pb; }
         if (Read (true)) rebar::FootingBars (-lenX / 2000, lenX / 2000, -lenY / 2000, lenY / 2000, 0, depth / 1000, f, bars, why);
-        DrawBars (ev, view, bars, vista);
+        return bars;
+    }
+    virtual void PanelIdle (const DG::PanelIdleEvent&) override
+    {
+        if (!HoraDeConferir (vista)) return;
+        const std::vector<rebar::Bar> bars = Calcular ();
+        if (!bars.empty () && Diferentes (bars, vista.agora)) { view.Invalidate (); view.Redraw (); }
+    }
+    virtual void UserItemUpdate (const DG::UserItemUpdateEvent& ev) override
+    {
+        DrawBars (ev, view, Calcular (), vista);
     }
     virtual void RealEditChanged (const DG::RealEditChangeEvent&) override { view.Redraw (); }
     virtual void CheckItemChanged (const DG::CheckItemChangeEvent&) override { view.Redraw (); }

@@ -120,7 +120,8 @@ static std::vector<Host> ReadSelection (std::string& problems)
 class RebarDialog : public DG::ModalDialog,
                     public DG::ButtonItemObserver,
                     public DG::CompoundItemObserver,
-    public DG::RealEditObserver, public DG::CheckItemObserver, public DG::UserItemObserver
+    public DG::RealEditObserver, public DG::CheckItemObserver, public DG::UserItemObserver,
+    public DG::PanelObserver
 {
 public:
     rebar::Params params;
@@ -144,6 +145,7 @@ public:
         opinion (GetReference (), 28), view (GetReference (), 29)
     {
         AttachToAllItems (*this);
+        Attach (*this); EnableIdleEvent ();
 
         cover.SetValue (params.coverMm);
         diamX.SetValue (params.diamX);    spacX.SetValue (params.spacXMm);
@@ -163,7 +165,7 @@ public:
         }
     }
 
-    ~RebarDialog () { DetachFromAllItems (*this); }
+    ~RebarDialog () { Detach (*this); DetachFromAllItems (*this); }
 
 private:
     static bool ValidDiam (double d)
@@ -234,14 +236,24 @@ private:
     DG::RealEdit fck, fyk, gk, qk, span;
     DG::LeftText opinion;
     DG::UserItem view;
-    virtual void UserItemUpdate (const DG::UserItemUpdateEvent& ev) override
+    std::vector<rebar::Bar> Calcular () // varoes com os valores que estao agora nos campos
     {
         std::vector<rebar::Bar> bars; std::string why;
         if (ReadParams (true)) {
             if (host.isSlab) rebar::SlabBars (host.rings, host.zTop, host.thickness, params, bars, why);
             else rebar::WallBars (host.beg, host.end, host.sA, host.sB, host.z0, host.height, host.openings, params, bars, why);
         }
-        DrawBars (ev, view, bars, vista);
+        return bars;
+    }
+    virtual void PanelIdle (const DG::PanelIdleEvent&) override
+    {
+        if (!HoraDeConferir (vista)) return;
+        const std::vector<rebar::Bar> bars = Calcular ();
+        if (!bars.empty () && Diferentes (bars, vista.agora)) { view.Invalidate (); view.Redraw (); }
+    }
+    virtual void UserItemUpdate (const DG::UserItemUpdateEvent& ev) override
+    {
+        DrawBars (ev, view, Calcular (), vista);
     }
     virtual void RealEditChanged (const DG::RealEditChangeEvent&) override { view.Redraw (); }
     virtual void CheckItemChanged (const DG::CheckItemChangeEvent&) override { view.Redraw (); }

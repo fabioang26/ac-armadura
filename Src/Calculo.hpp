@@ -1,27 +1,42 @@
 #pragma once
+#include <map>
+#include <memory>
 // incluido em AddOnMain.cpp depois de Editar.hpp: janela de calculo de vigas
 #include "CalculoVigaGeo.hpp"
+#include <algorithm>
 #include <cstdio>
 static calc::Viga ultimoCalculo;
-class CalculoDialog : public DG::ModalDialog, public DG::ButtonItemObserver, public DG::CompoundItemObserver, public DG::RealEditObserver
+class CalculoDialog : public DG::ModalDialog, public DG::ButtonItemObserver, public DG::CompoundItemObserver, public DG::RealEditObserver, public DG::PanelObserver
 {
 public:
+    // os campos tem de existir enquanto a janela esta aberta, senao o Archicad nao avisa quando mudam
+    std::map<short, std::unique_ptr<DG::RealEdit>> campos;
+    DG::RealEdit& Campo (short item) { return *campos.at (item); }
     calc::Viga v = ultimoCalculo;
     calc::Resultado r;
     DG::SetAndRestoreEditUpdateDelay delay { 300 };
     CalculoDialog () : DG::ModalDialog (ACAPI_GetOwnResModule (), ID_CALC_DLG, ACAPI_GetOwnResModule ()),
         ok (GetReference (), 1), cancel (GetReference (), 2), texto (GetReference (), 21)
     {
+        for (short item : { 4, 6, 8, 10, 12, 14, 16, 18, 20 })
+            campos[item].reset (new DG::RealEdit (GetReference (), item));
         AttachToAllItems (*this);
+        Attach (*this); EnableIdleEvent ();
     }
     void Preencher ()
     {
         const double x[] = { v.L, v.b, v.h, v.c, v.fck, v.fyk, v.g, v.q, double (v.apoio) };
-        for (short i = 0; i < 9; ++i) { DG::RealEdit e (GetReference (), 4 + 2 * i); e.SetValue (x[i]); }
+        for (short i = 0; i < 9; ++i) { DG::RealEdit& e = Campo (4 + 2 * i); e.SetValue (x[i]); }
         Actualizar ();
     }
-    ~CalculoDialog () { DetachFromAllItems (*this); }
+    ~CalculoDialog () { Detach (*this); DetachFromAllItems (*this); }
 private:
+    double lidos[9] = {};
+    virtual void PanelIdle (const DG::PanelIdleEvent&) override // confere os campos enquanto se escreve
+    {
+        for (short i = 0; i < 9; ++i)
+            if (Campo (4 + 2 * i).GetValue () != lidos[i]) { Actualizar (); return; }
+    }
     static std::string N (double x, int casas = 1)
     {
         char s[32]; std::snprintf (s, sizeof s, "%.*f", casas, x); return s;
@@ -29,7 +44,8 @@ private:
     void Actualizar ()
     {
         double x[9];
-        for (short i = 0; i < 9; ++i) { DG::RealEdit e (GetReference (), 4 + 2 * i); x[i] = e.GetValue (); }
+        for (short i = 0; i < 9; ++i) { DG::RealEdit& e = Campo (4 + 2 * i); x[i] = e.GetValue (); }
+        std::copy (x, x + 9, lidos);
         v = { x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], int (x[8] + 0.5) };
         r = calc::Calcular (v);
         if (!r.erro.empty ()) { texto.SetText (U (r.erro)); return; }
