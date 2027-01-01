@@ -50,14 +50,14 @@ private:
         r = calc::Calcular (v);
         if (!r.erro.empty ()) { texto.SetText (U (r.erro)); return; }
         const char* nomes[] = { "Simplesmente apoiada", "Encastrada nas duas pontas", "Encastrada e apoiada", "Consola" };
-        std::string t = std::string (nomes[v.apoio - 1]) + "\n\nCarga de calculo: " + N (r.w) + " kN/m (inclui peso proprio)\n" +
-            "Momento no vao: " + N (r.Mvao) + " kNm\nMomento no apoio: " + N (r.Mapoio) + " kNm\n" +
-            "Esforco transverso (a d do apoio): " + N (r.VEd) + " kN\n\n" +
+        std::string t = std::string (nomes[v.apoio - 1]) + "\n\nCarga de cálculo: " + N (r.w) + " kN/m (inclui peso próprio)\n" +
+            "Momento no vão: " + N (r.Mvao) + " kNm\nMomento no apoio: " + N (r.Mapoio) + " kNm\n" +
+            "Esforço transverso (a d do apoio): " + N (r.VEd) + " kN\n\n" +
             "Armadura inferior: " + std::to_string (r.baixo.n) + " x D" + std::to_string (r.baixo.d) + " (" + N (r.baixo.As / 100, 2) + " cm2)\n" +
             "Armadura superior: " + std::to_string (r.cima.n) + " x D" + std::to_string (r.cima.d) + " (" + N (r.cima.As / 100, 2) + " cm2)\n" +
-            "Estribos D" + std::to_string (r.estribo) + ": " + std::to_string (r.sApoio) + " mm junto aos apoios, " + std::to_string (r.sVao) + " mm no vao\n\n" +
-            "Flecha (l/d): " + N (r.ld) + " de " + N (r.ldMax) + (r.ld <= r.ldMax ? "  VERIFICA" : "  NAO VERIFICA: aumente a altura") + "\n\n" +
-            "Pre-dimensionamento. Nao inclui sismo, torcao, fendilhacao nem amarracoes. Validar por engenheiro de estruturas.";
+            "Estribos D" + std::to_string (r.estribo) + ": " + std::to_string (r.sApoio) + " mm junto aos apoios, " + std::to_string (r.sVao) + " mm no vão\n\n" +
+            "Flecha (l/d): " + N (r.ld) + " de " + N (r.ldMax) + (r.ld <= r.ldMax ? "  VERIFICA" : "  NÃO VERIFICA: aumente a altura") + "\n\n" +
+            "Pré-dimensionamento. Não inclui sismo, torção, fendilhação nem amarrações. Validar por engenheiro de estruturas.";
         texto.SetText (U (t));
     }
     virtual void RealEditChanged (const DG::RealEditChangeEvent&) override { Actualizar (); }

@@ -60,6 +60,10 @@ private:
         Read (true, bars);
         return bars;
     }
+    virtual void UserItemMouseDown (const DG::UserItemMouseDownEvent& ev, bool* /*processed*/) override
+    {
+        Rodar (vista, view, ev.GetMouseOffset ().GetX ());
+    }
     virtual void PanelIdle (const DG::PanelIdleEvent&) override
     {
         if (!HoraDeConferir (vista)) return;

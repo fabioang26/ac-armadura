@@ -78,6 +78,10 @@ private:
         if (Read (true)) rebar::BeamBars (len, w, h, 0, c, bars, why);
         return bars;
     }
+    virtual void UserItemMouseDown (const DG::UserItemMouseDownEvent& ev, bool* /*processed*/) override
+    {
+        Rodar (vista, view, ev.GetMouseOffset ().GetX ());
+    }
     virtual void PanelIdle (const DG::PanelIdleEvent&) override
     {
         if (!HoraDeConferir (vista)) return;
