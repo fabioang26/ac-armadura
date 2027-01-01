@@ -17,6 +17,7 @@ static std::vector<Col> ReadColumns (std::string& problems)
         if (ACAPI_Element_GetMemo (el.header.guid, &memo, APIMemoMask_ColumnSegment) != NoError || memo.columnSegments == nullptr) continue;
         const auto& seg = memo.columnSegments[0].assemblySegmentData;
         if (seg.circleBased) problems += "- Ignorado: pilar circular (ainda nao suportado)\n";
+        else if (el.column.isSlanted) problems += "- Ignorado: pilar inclinado (ainda nao suportado)\n";
         else cols.push_back ({ el.header.floorInd, el.column.origoPos.x, el.column.origoPos.y, el.column.axisRotationAngle,
                                el.column.bottomOffset, seg.nominalWidth, seg.nominalHeight, el.column.height });
         ACAPI_DisposeElemMemoHdls (&memo);
@@ -83,8 +84,9 @@ private:
     std::vector<rebar::Bar> Calcular () // varoes com os valores que estao agora nos campos
     {
         std::vector<rebar::Bar> bars; std::string why;
-        if (Read (true) && pa > 0) { f.colA = pa; f.colB = pb; }
-        if (Read (true)) rebar::FootingBars (-lenX / 2000, lenX / 2000, -lenY / 2000, lenY / 2000, 0, depth / 1000, f, bars, why);
+        if (!Read (true)) return bars;
+        if (pa > 0) { f.colA = pa; f.colB = pb; } // o desenho usa o pilar seleccionado
+        rebar::FootingBars (-lenX / 2000, lenX / 2000, -lenY / 2000, lenY / 2000, 0, depth / 1000, f, bars, why);
         return bars;
     }
     virtual void UserItemMouseDown (const DG::UserItemMouseDownEvent& ev, bool* /*processed*/) override
@@ -128,12 +130,7 @@ static void RunFooting ()
             std::vector<rebar::Bar> bars; std::string why;
             if (!rebar::FootingBars (-hx, hx, -hy, hy, col.base, dialog.depth / 1000, f, bars, why)) { problems += "- Ignorado: " + why + "\n"; continue; }
             if (bars.size () > 4000) { problems += "- Ignorado: mais de 4000 varoes\n"; continue; }
-            const double cs = std::cos (col.ang), sn = std::sin (col.ang);
-            for (auto& bar : bars)
-                for (auto* p : { &bar.a, &bar.b }) {
-                    const double x = p->x, y = p->y;
-                    p->x = col.x + x * cs - y * sn; p->y = col.y + x * sn + y * cs;
-                }
+            Colocar (bars, col.x, col.y, col.ang);
             Guardar (3, col.x, col.y, col.ang, { -hx, hx, -hy, hy, col.base, dialog.depth / 1000 });
             pendente.sapata = f;
             const GSErrCode e = CreateMorph (col.floorInd, bars);

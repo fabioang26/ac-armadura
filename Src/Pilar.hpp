@@ -102,12 +102,7 @@ static void RunColumns ()
             std::vector<rebar::Bar> bars; std::string why;
             if (!rebar::ColumnBars (col.a, col.b, col.base, col.h, dialog.c, bars, why)) { problems += "- Ignorado: " + why + "\n"; continue; }
             if (bars.size () > 4000) { problems += "- Ignorado: mais de 4000 varoes\n"; continue; }
-            const double cs = std::cos (col.ang), sn = std::sin (col.ang);
-            for (auto& bar : bars)
-                for (auto* p : { &bar.a, &bar.b }) {
-                    const double x = p->x, y = p->y;
-                    p->x = col.x + x * cs - y * sn; p->y = col.y + x * sn + y * cs;
-                }
+            Colocar (bars, col.x, col.y, col.ang);
             Guardar (1, col.x, col.y, col.ang, { col.a, col.b, col.base, col.h });
             pendente.pilar = dialog.c;
             const GSErrCode e = CreateMorph (col.floorInd, bars);

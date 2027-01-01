@@ -221,12 +221,7 @@ static void RunStairs ()
         if (!PickPoint ("Clique no sentido da subida", q)) return;
         floorInd = defaults.header.floorInd; px = p.x; py = p.y; ang = std::atan2 (q.y - p.y, q.x - p.x);
     }
-    const double cs = std::cos (ang), sn = std::sin (ang);
-    for (auto& bar : bars)
-        for (auto* v : { &bar.a, &bar.b }) {
-            const double u = v->x, w = v->y;
-            v->x = px + u * cs - w * sn; v->y = py + u * sn + w * cs;
-        }
+    Colocar (bars, px, py, ang);
     const GSErrCode err = ACAPI_CallUndoableCommand (U ("Armar escada"), [&] () -> GSErrCode {
         const rebar::Stair& s = dialog.s;
         Guardar (4, px, py, ang, { s.width, s.steps, s.going, s.rise, s.thick, s.cover, s.diam, s.spac, s.distDiam, s.distSpac, s.topDiam, s.anchor, s.level });

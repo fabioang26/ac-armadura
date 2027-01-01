@@ -3,6 +3,7 @@
 #include <memory>
 // incluido em AddOnMain.cpp depois de Pilar.hpp
 #include "VigaGeo.hpp"
+static bool calculoPendente = false; // armadura calculada a espera de ser usada
 static rebar::Beam ultimaViga; // ultimos valores usados nesta sessao
 class BeamDialog : public DG::ModalDialog, public DG::ButtonItemObserver, public DG::CompoundItemObserver,
     public DG::RealEditObserver, public DG::CheckItemObserver, public DG::UserItemObserver,
@@ -131,6 +132,7 @@ static void RunBeams ()
             double top = 0;
             if (!BeamTop (el, top)) problems += "- Ignorado: nao foi possivel ler a cota da viga\n";
             else if (seg.circleBased) problems += "- Ignorado: viga circular\n";
+            else if (el.beam.isSlanted || std::fabs (el.beam.curveAngle) > 1e-6) problems += "- Ignorado: viga inclinada ou curva (ainda nao suportada)\n";
             else beams.push_back ({ el.header.floorInd, el.beam.begC.x, el.beam.begC.y, std::atan2 (dy, dx), std::hypot (dx, dy),
                                     seg.nominalWidth, seg.nominalHeight, top });
             ACAPI_DisposeElemMemoHdls (&memo);
@@ -141,18 +143,14 @@ static void RunBeams ()
     dialog.Dimensoes (false);
     if (!dialog.Invoke ()) return;
     ultimaViga = dialog.c;
+    calculoPendente = false;
     std::vector<rebar::Bar> all;
     const GSErrCode err = ACAPI_CallUndoableCommand (U ("Armar vigas"), [&] () -> GSErrCode {
         for (const Viga& v : beams) {
             std::vector<rebar::Bar> bars; std::string why;
             if (!rebar::BeamBars (v.len, v.w, v.h, v.top, dialog.c, bars, why)) { problems += "- Ignorado: " + why + "\n"; continue; }
             if (bars.size () > 4000) { problems += "- Ignorado: mais de 4000 varoes\n"; continue; }
-            const double cs = std::cos (v.ang), sn = std::sin (v.ang);
-            for (auto& bar : bars)
-                for (auto* p : { &bar.a, &bar.b }) {
-                    const double x = p->x, y = p->y;
-                    p->x = v.x + x * cs - y * sn; p->y = v.y + x * sn + y * cs;
-                }
+            Colocar (bars, v.x, v.y, v.ang);
             Guardar (2, v.x, v.y, v.ang, { v.len, v.w, v.h, v.top });
             pendente.viga = dialog.c;
             const GSErrCode e = CreateMorph (v.floorInd, bars);

@@ -40,7 +40,8 @@ static bool Editar (const API_Element& antigo, Dados d)
         d.pilar = dlg.c; d.v[0] = dlg.pa; d.v[1] = dlg.pb; d.v[3] = dlg.ph;
         ok = rebar::ColumnBars (d.v[0], d.v[1], d.v[2], d.v[3], d.pilar, bars, why);
     } else if (d.tipo == 2) {
-        ultimaViga = d.viga;
+        if (!calculoPendente) ultimaViga = d.viga; // um calculo novo tem prioridade
+        calculoPendente = false;
         BeamDialog dlg;
         dlg.len = d.v[0]; dlg.w = d.v[1]; dlg.h = d.v[2]; dlg.Dimensoes (true);
         if (!dlg.Invoke ()) return true;
@@ -69,12 +70,7 @@ static bool Editar (const API_Element& antigo, Dados d)
     }
     if (!ok) { Msg (U (why)); return true; }
     if (bars.size () > 4000) { Msg (U ("Mais de 4000 varoes. Aumente o espacamento.")); return true; }
-    const double cs = std::cos (d.ang), sn = std::sin (d.ang);
-    for (auto& bar : bars)
-        for (auto* p : { &bar.a, &bar.b }) {
-            const double x = p->x, y = p->y;
-            p->x = d.x + x * cs - y * sn; p->y = d.y + x * sn + y * cs;
-        }
+    Colocar (bars, d.x, d.y, d.ang);
     const GSErrCode err = ACAPI_CallUndoableCommand (U ("Editar armadura"), [&] () -> GSErrCode {
         pendente = d;
         GSErrCode e = CreateMorph (antigo.header.floorInd, bars);

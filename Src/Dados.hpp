@@ -23,4 +23,14 @@ static void Guardar (int tipo, double x, double y, double ang, std::initializer_
     int i = 0;
     for (double valor : v) pendente.v[i++] = valor;
 }
+// roda e desloca os varoes (gerados na origem) para a posicao do elemento
+static void Colocar (std::vector<rebar::Bar>& bars, double x0, double y0, double ang)
+{
+    const double cs = std::cos (ang), sn = std::sin (ang);
+    for (auto& bar : bars)
+        for (auto* p : { &bar.a, &bar.b }) {
+            const double x = p->x, y = p->y;
+            p->x = x0 + x * cs - y * sn; p->y = y0 + x * sn + y * cs;
+        }
+}
 static bool EditarSeleccionada ();

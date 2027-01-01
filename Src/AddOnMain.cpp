@@ -308,6 +308,7 @@ static void AddBar (void* body, const rebar::Bar& bar)
 {
     const int N = 8;
     const double len = rebar::Length (bar), r = bar.diamMm / 2000.0;
+    if (len < 1e-4) return; // varao sem comprimento estragaria o solido
     const double ux = (bar.b.x - bar.a.x) / len, uy = (bar.b.y - bar.a.y) / len, uz = (bar.b.z - bar.a.z) / len;
     double e1x = 0, e1y = 0, e1z = 1;                       // varao horizontal
     if (std::fabs (uz) > 0.9) { e1x = 1; e1z = 0; }         // varao vertical
@@ -432,6 +433,8 @@ static void Report (const std::vector<rebar::Bar>& bars, std::string text)
     if (home != nullptr) {
         std::ofstream f (std::string (home) + "/mapa_aco.csv");
         f << csv;
+        f.close ();
+        text += f.fail () ? "\nNao foi possivel gravar o mapa_aco.csv (feche-o no Excel)." : "\nResumo gravado em mapa_aco.csv, na sua pasta de utilizador.";
     }
     Msg (U (head + text));
 }

@@ -100,6 +100,7 @@ static void RunCalculo ()
     ultimoCalculo = dialog.v;
     if (!usar) return;
     const calc::Resultado& r = dialog.r;
+    calculoPendente = true;
     ultimaViga.cover = dialog.v.c;
     ultimaViga.bot = r.baixo.d; ultimaViga.nBot = r.baixo.n;
     ultimaViga.top = r.cima.d; ultimaViga.nTop = r.cima.n;
