@@ -1,6 +1,6 @@
 #pragma once
 // incluido em AddOnMain.cpp depois de Escada.hpp: reabre os parametros de uma armadura seleccionada
-static bool LerDados (const API_Guid& guid, Dados& out)
+static bool LerDados (const API_Guid& guid, Dados& out, int maxTipo = 4)
 {
     API_Elem_Head head {};
     head.guid = guid;
@@ -9,7 +9,7 @@ static bool LerDados (const API_Guid& guid, Dados& out)
     const bool ok = BMGetHandleSize (ud.dataHdl) == static_cast<GSSize> (sizeof (Dados));
     if (ok) std::memcpy (&out, *ud.dataHdl, sizeof (Dados));
     BMKillHandle (&ud.dataHdl);
-    return ok && out.magico == 0x4B5A3236 && out.tipo >= 1 && out.tipo <= 4;
+    return ok && out.magico == 0x4B5A3236 && out.tipo >= 1 && out.tipo <= maxTipo;
 }
 // nova posicao = (movimento feito pelo utilizador) aplicado ao Morph novo
 static void Mover (const double* antes, const double* agora, const double* novo, double* out)

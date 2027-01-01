@@ -283,6 +283,16 @@ static API_OverriddenAttribute Aco ()
     if (ACAPI_Attribute_Create (&attr, nullptr) == NoError) r = attr.header.index;
     return r;
 }
+// armaduras sem parametros (lajes, paredes, ligacoes): guarda os totais por diametro para o mapa de aco
+static void Resumir (const std::vector<rebar::Bar>& bars)
+{
+    pendente = Dados ();
+    pendente.tipo = 5;
+    const int diametros[9] = { 6, 8, 10, 12, 14, 16, 20, 25, 32 };
+    for (const auto& p : pecas::Juntar (pecas::Emendar (bars)))
+        for (int i = 0; i < 9; ++i)
+            if (diametros[i] == p.diam) { pendente.deg[i].s += 1; pendente.deg[i].z += p.corte; }
+}
 // guarda no Morph os parametros e a posicao em que foi criado
 static void GuardarDados (const API_Guid& guid)
 {
@@ -391,6 +401,7 @@ static GSErrCode CreateMorph (short floorInd, const std::vector<rebar::Bar>& bar
     if (err == NoError) {
         AjustarCota (element, floorInd, bars);
         ultimoCriado = element.header.guid;
+        if (pendente.tipo == 0) Resumir (bars);
         GuardarDados (ultimoCriado);
     }
     pendente.tipo = 0;
@@ -446,6 +457,7 @@ static void Report (const std::vector<rebar::Bar>& bars, std::string text)
 #include "Escada.hpp"
 #include "Editar.hpp"
 #include "Calculo.hpp"
+#include "Mapa.hpp"
 
 static void RunCommand ()
 {
