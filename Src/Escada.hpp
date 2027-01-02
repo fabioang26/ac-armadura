@@ -191,12 +191,14 @@ static int LerEscada (LancoLido& out, std::string& why)
     }
     return 0;
 }
+static void RunCriarEscada (); // Criar.hpp
 static void RunStairs ()
 {
     if (EditarSeleccionada ()) return;
     LancoLido lanco {}; std::string problema;
     const int lida = LerEscada (lanco, problema);
     if (lida < 0) { Msg (U (problema)); return; }
+    if (lida == 0) { RunCriarEscada (); return; } // nada seleccionado: criar escada
     StairDialog dialog;
     if (lida == 1) {
         rebar::Stair& s = dialog.s;

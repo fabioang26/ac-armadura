@@ -24,6 +24,7 @@ static std::vector<Col> ReadColumns (std::string& problems)
     }
     return cols;
 }
+static double ultimaSapataMm[3] = { 1200, 1200, 400 }; // lados e altura
 static rebar::Footing ultimaSapata; // ultimos valores usados nesta sessao
 class FootingDialog : public DG::ModalDialog, public DG::ButtonItemObserver, public DG::CompoundItemObserver,
     public DG::RealEditObserver, public DG::CheckItemObserver, public DG::UserItemObserver,
@@ -38,7 +39,7 @@ public:
     double pa = 0, pb = 0; // pilar seleccionado (mm), 0 = usar os campos
     DG::SetAndRestoreEditUpdateDelay delay { 100 }; // actualiza enquanto escreve
     VistaViva vista;
-    double lenX = 1200, lenY = 1200, depth = 400; // mm, so para sapatas a partir de pilares
+    double lenX = ultimaSapataMm[0], lenY = ultimaSapataMm[1], depth = ultimaSapataMm[2]; // mm, so para sapatas a partir de pilares
     FootingDialog () : DG::ModalDialog (ACAPI_GetOwnResModule (), ID_FOOTING_DLG, ACAPI_GetOwnResModule ()),
         ok (GetReference (), 1), cancel (GetReference (), 2), view (GetReference (), 27)
     {

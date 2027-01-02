@@ -458,6 +458,7 @@ static void Report (const std::vector<rebar::Bar>& bars, std::string text)
 #include "Editar.hpp"
 #include "Calculo.hpp"
 #include "Mapa.hpp"
+#include "Criar.hpp"
 
 static void RunCommand ()
 {

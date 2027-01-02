@@ -12,5 +12,6 @@
 #define ID_STAIR_DLG		32750
 #define ID_LINK_DLG		32760
 #define ID_CALC_DLG		32770
+#define ID_NEWSTAIR_DLG	32780
 
 #endif
