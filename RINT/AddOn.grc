@@ -283,6 +283,41 @@
 }
 
 
+'GDLG' ID_NEWSTAIR_DLG Modal 40 40 390 240 "KAZA26 - Criar escada" {
+/* [  1] */ Button 260 200 115 23 LargePlain "Criar"
+/* [  2] */ Button 135 200 115 23 LargePlain "Cancelar"
+/* [3] */ LeftText 15 15 250 23 LargePlain vCenter "Altura a vencer (mm)"
+/* [4] */ RealEdit 280 15 95 23 LargePlain "" ""
+/* [5] */ LeftText 15 45 250 23 LargePlain vCenter "Largura (mm)"
+/* [6] */ RealEdit 280 45 95 23 LargePlain "" ""
+/* [7] */ LeftText 15 75 250 23 LargePlain vCenter "Forma: 1 recta, 2 em L, 3 em U"
+/* [8] */ RealEdit 280 75 95 23 LargePlain "" ""
+/* [9] */ LeftText 15 105 250 23 LargePlain vCenter "Vira: 1 esquerda, 2 direita"
+/* [10] */ RealEdit 280 105 95 23 LargePlain "" ""
+/* [11] */ LeftText 15 135 250 23 LargePlain vCenter "Espessura da laje (mm)"
+/* [12] */ RealEdit 280 135 95 23 LargePlain "" ""
+/* [13] */ LeftText 15 165 250 23 LargePlain vCenter "Armar: 1 sim, 0 não"
+/* [14] */ RealEdit 280 165 95 23 LargePlain "" ""
+}
+
+'DLGH' ID_NEWSTAIR_DLG DLG_NovaEscada {
+1	""	Item_1
+2	""	Item_2
+3	""	Item_3
+4	""	Item_4
+5	""	Item_5
+6	""	Item_6
+7	""	Item_7
+8	""	Item_8
+9	""	Item_9
+10	""	Item_10
+11	""	Item_11
+12	""	Item_12
+13	""	Item_13
+14	""	Item_14
+}
+
+
 'GDLG' ID_PALETTE_DLG Palette | topCaption | close 0 0 1200 124 "KAZA26" {
 /* [  1] */ UserItem 0 0 1200 124
 }
